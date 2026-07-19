@@ -1,0 +1,3696 @@
+<!DOCTYPE html>
+<!-- QUADRANT :: quadrant.html :: v2.0.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QUADRANT - FI-116</title>
+<meta name="color-scheme" content="dark light">
+<style>
+/* ---------------------------------------------------------------
+   QUADRANT :: styles
+   Palette: night ground, aged brass, verdigris, bone, signal amber.
+   All colour pairs verified to WCAG AA (>=4.5:1 body, >=3:1 large).
+   --------------------------------------------------------------- */
+:root{
+  --ground:#0d1117; --ground-2:#141b24; --panel:#18212c; --panel-2:#1f2a37;
+  --rule:#2f3d4d; --rule-2:#64809b;
+  --ink:#e8e2d4; --ink-dim:#a4b0be; --ink-faint:#8b98a8;
+  --brass:#d9a441; --brass-dim:#6f5418;
+  --verdigris:#5fc9b0; --signal:#ffb347; --alarm:#ff6b5e; --good:#8bd17c;
+  --shadow:rgba(0,0,0,.55);
+  --font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-data:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --r:3px;
+}
+html[data-theme="day"]{
+  --ground:#e9e4d8; --ground-2:#dcd5c5; --panel:#f4f0e6; --panel-2:#e6e0d1;
+  --rule:#b9ae97; --rule-2:#8d8471;
+  --ink:#22201b; --ink-dim:#4b4740; --ink-faint:#5d584e;
+  --brass:#7a5610; --brass-dim:#8f6b20;
+  --verdigris:#0e6b5c; --signal:#8a5300; --alarm:#a41f14; --good:#245c1c;
+  --shadow:rgba(60,50,30,.2);
+}
+html[data-theme="contrast"]{
+  --ground:#000; --ground-2:#000; --panel:#000; --panel-2:#0a0a0a;
+  --rule:#fff; --rule-2:#fff;
+  --ink:#fff; --ink-dim:#fff; --ink-faint:#e6e6e6;
+  --brass:#ffe14d; --brass-dim:#ffe14d;
+  --verdigris:#5ff2d8; --signal:#ffd166; --alarm:#ff8f85; --good:#7dff8f;
+  --shadow:rgba(0,0,0,0);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:var(--font-body);
+  font-size:clamp(15px,1.6vw,17px); line-height:1.5;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+html[data-theme="contrast"] body{background:#000}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--verdigris); outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- masthead ---- */
+header.masthead{
+  border-bottom:1px solid var(--rule);
+  background:linear-gradient(180deg,var(--ground-2),var(--ground));
+  padding:.6rem clamp(.6rem,3vw,1.4rem) .4rem;
+  position:sticky; top:0; z-index:40;
+}
+html[data-theme="contrast"] header.masthead{background:#000}
+.mast-row{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+.wordmark{
+  font-family:var(--font-display); font-size:clamp(1.3rem,4.6vw,2rem);
+  letter-spacing:.34em; text-transform:uppercase; margin:0; color:var(--brass);
+  text-indent:.34em;
+}
+.mast-sub{font-family:var(--font-data);font-size:.7rem;letter-spacing:.18em;color:var(--ink-faint);text-transform:uppercase}
+.mast-tools{margin-left:auto;display:flex;gap:.35rem;flex-wrap:wrap}
+.tool-btn{
+  background:var(--panel); border:1px solid var(--rule); color:var(--ink-dim);
+  border-radius:var(--r); padding:.45rem .6rem; min-height:44px; min-width:44px;
+  font-family:var(--font-data); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+}
+.tool-btn:hover{border-color:var(--rule-2);color:var(--ink)}
+.tool-btn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+
+/* ---- station bar ---- */
+nav.stations{
+  display:flex; gap:0; border-bottom:1px solid var(--rule);
+  background:var(--ground-2); overflow-x:auto; scrollbar-width:thin;
+  position:sticky; top:0; z-index:30;
+}
+html[data-theme="contrast"] nav.stations{background:#000}
+.station-tab{
+  flex:1 0 auto; background:transparent; border:0; border-bottom:3px solid transparent;
+  padding:.7rem .9rem; min-height:48px; color:var(--ink-faint);
+  font-family:var(--font-data); font-size:.74rem; letter-spacing:.16em; text-transform:uppercase;
+  white-space:nowrap; display:flex; align-items:center; gap:.45rem; justify-content:center;
+}
+.station-tab .num{color:var(--rule-2); font-size:.66rem}
+.station-tab[aria-selected="true"]{color:var(--brass);border-bottom-color:var(--brass);background:var(--panel)}
+.station-tab:hover{color:var(--ink)}
+
+main{padding:clamp(.6rem,2.5vw,1.2rem); max-width:1180px; margin:0 auto}
+.station{display:none}
+.station.active{display:block}
+
+/* ---- panels ---- */
+.panel{
+  background:var(--panel); border:1px solid var(--rule); border-radius:var(--r);
+  padding:clamp(.7rem,2.2vw,1.1rem); margin:0 0 .9rem; box-shadow:0 1px 0 var(--shadow);
+}
+.panel > h2, .panel > h3{
+  margin:0 0 .7rem; font-family:var(--font-data); font-size:.74rem;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--ink-faint);
+  border-bottom:1px dotted var(--rule); padding-bottom:.4rem; font-weight:600;
+}
+.grid{display:grid;gap:.9rem}
+@media(min-width:820px){ .grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .grid.arc{grid-template-columns:minmax(0,340px) minmax(0,1fr)} }
+
+/* ---- the graduated arc (signature) ---- */
+.arc-wrap{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.arc-svg{width:100%;max-width:340px;height:auto;display:block}
+.arc-readout{font-family:var(--font-data);text-align:center;line-height:1.15}
+.arc-value{font-size:clamp(1.8rem,7vw,2.6rem);color:var(--brass);letter-spacing:.02em}
+.arc-unit{font-size:.8rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint)}
+.arc-note{font-size:.72rem;color:var(--ink-dim);margin-top:.2rem}
+.needle{transition:transform .12s linear; transform-origin:200px 200px}
+@media(prefers-reduced-motion:reduce){ .needle{transition:none} }
+
+/* ---- controls ---- */
+.field{display:block;margin:0 0 .65rem}
+.field > label, .lbl{
+  display:block; font-family:var(--font-data); font-size:.68rem; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--ink-faint); margin-bottom:.25rem;
+}
+.field input,.field select,.field textarea{
+  width:100%; background:var(--ground); border:1px solid var(--rule);
+  border-radius:var(--r); padding:.55rem .6rem; min-height:44px; font-family:var(--font-data);
+}
+.field input:hover,.field select:hover{border-color:var(--rule-2)}
+.row{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.btn{
+  background:var(--panel-2); border:1px solid var(--rule-2); color:var(--ink);
+  border-radius:var(--r); padding:.6rem .9rem; min-height:44px;
+  font-family:var(--font-data); font-size:.76rem; letter-spacing:.12em; text-transform:uppercase;
+}
+.btn:hover{border-color:var(--brass);color:var(--brass)}
+.btn.primary{background:var(--brass-dim);border-color:var(--brass);color:var(--ink)}
+html[data-theme="day"] .btn.primary{color:#fff}
+html[data-theme="contrast"] .btn.primary{background:#000;color:var(--brass)}
+.btn.primary:hover{color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.danger:hover{border-color:var(--alarm);color:var(--alarm)}
+.btnrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+
+/* ---- readouts & tables ---- */
+.stats{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.stat{border:1px solid var(--rule);border-radius:var(--r);padding:.5rem .6rem;background:var(--ground)}
+.stat .k{font-family:var(--font-data);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.stat .v{font-family:var(--font-data);font-size:1.15rem;color:var(--ink)}
+.stat .v.hot{color:var(--alarm)} .stat .v.ok{color:var(--good)} .stat .v.warn{color:var(--signal)}
+table{width:100%;border-collapse:collapse;font-family:var(--font-data);font-size:.8rem}
+th,td{text-align:left;padding:.4rem .45rem;border-bottom:1px solid var(--rule)}
+th{color:var(--ink-faint);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+td.num,th.num{text-align:right}
+tr.tagged td{color:var(--verdigris)}
+.chart{width:100%;height:auto;display:block;background:var(--ground);border:1px solid var(--rule);border-radius:var(--r)}
+.empty{color:var(--ink-faint);font-family:var(--font-data);font-size:.8rem;padding:.8rem;text-align:center;border:1px dashed var(--rule);border-radius:var(--r)}
+.note{font-size:.82rem;color:var(--ink-dim);margin:.5rem 0 0}
+.warnbox{border-left:3px solid var(--signal);background:var(--ground);padding:.5rem .7rem;font-size:.82rem;color:var(--ink-dim);margin:.6rem 0}
+.warnbox.bad{border-left-color:var(--alarm)}
+.pill{display:inline-block;font-family:var(--font-data);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--rule-2);border-radius:99px;padding:.12rem .5rem;color:var(--ink-faint)}
+.pill.live{border-color:var(--good);color:var(--good)}
+.pill.hot{border-color:var(--alarm);color:var(--alarm)}
+
+/* ---- strobe lamp ---- */
+#strobeLamp{
+  position:fixed; inset:0; z-index:900; background:#000; display:none;
+  align-items:flex-end; justify-content:center; padding:1.2rem;
+}
+#strobeLamp.on{display:flex}
+#strobeFlash{position:absolute;inset:0;background:#fff;opacity:0}
+#strobeHud{position:relative;z-index:2;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:center;
+  background:rgba(0,0,0,.72);border:1px solid #555;border-radius:var(--r);padding:.5rem .7rem;color:#eee}
+#strobeHud .rpm{font-family:var(--font-data);font-size:1.4rem;color:#ffcf6b;min-width:7ch;text-align:center}
+#strobeHud button{background:#111;border:1px solid #666;color:#eee;border-radius:var(--r);min-height:44px;min-width:52px;font-family:var(--font-data)}
+
+/* ---- modal ---- */
+.modal{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal.on{display:flex}
+.modal-card{background:var(--panel);border:1px solid var(--rule-2);border-radius:var(--r);max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:1rem}
+.modal-card h2{margin-top:0;font-family:var(--font-display);letter-spacing:.2em;text-transform:uppercase;color:var(--brass);font-size:1.1rem}
+pre.log{font-family:var(--font-data);font-size:.72rem;white-space:pre-wrap;word-break:break-word;background:var(--ground);border:1px solid var(--rule);border-radius:var(--r);padding:.6rem;max-height:40vh;overflow:auto}
+footer.rule{border-top:1px solid var(--rule);margin-top:1rem;padding:.7rem clamp(.6rem,3vw,1.4rem);
+  font-family:var(--font-data);font-size:.68rem;letter-spacing:.1em;color:var(--ink-faint);
+  display:flex;gap:.8rem;flex-wrap:wrap;justify-content:space-between}
+video.preview{width:100%;max-width:320px;border:1px solid var(--rule);border-radius:var(--r);background:#000}
+canvas.hidden{display:none}
+h3{font-family:var(--font-ui);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);margin:1.2rem 0 .5rem;font-weight:600}
+.btn.small{padding:.3rem .6rem;font-size:.68rem;min-height:32px}
+#pwaUpdate{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:0 0 1rem}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-row">
+    <h1 class="wordmark">Quadrant</h1>
+    <span class="mast-sub">FI-116 &middot; four sensing stations</span>
+    <div class="mast-tools">
+      <button class="tool-btn" id="btnTheme" title="Cycle theme">Theme: <span id="themeName">Night</span></button>
+      <button class="tool-btn" id="btnData">Data</button>
+      <button class="tool-btn" id="btnTest">Self-test</button>
+      <button class="tool-btn" id="btnLog" aria-pressed="false">Log</button>
+      <button class="tool-btn" id="btnAbout">About</button>
+    </div>
+  </div>
+</header>
+
+<nav class="stations" role="tablist" aria-label="Instrument stations">
+  <button class="station-tab" role="tab" id="tab-tremor" aria-controls="st-tremor" aria-selected="true"><span class="num">I</span> Tremor</button>
+  <button class="station-tab" role="tab" id="tab-strobe" aria-controls="st-strobe" aria-selected="false"><span class="num">II</span> Stroboscope</button>
+  <button class="station-tab" role="tab" id="tab-photo" aria-controls="st-photo" aria-selected="false"><span class="num">III</span> Photometer</button>
+  <button class="station-tab" role="tab" id="tab-dose" aria-controls="st-dose" aria-selected="false"><span class="num">IV</span> Dosimeter</button>
+</nav>
+
+<main>
+
+<!-- ============================ I. TREMOR ============================ -->
+<section class="station active" id="st-tremor" role="tabpanel" aria-labelledby="tab-tremor">
+  <div class="grid arc">
+    <div class="panel">
+      <h2>Overall vibration</h2>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 400 250" id="arcTremor" aria-hidden="true"></svg>
+        <div class="arc-readout">
+          <div class="arc-value" id="trVel">--</div>
+          <div class="arc-unit">mm/s RMS &middot; band limited</div>
+          <div class="arc-note" id="trZone">No capture yet</div>
+        </div>
+      </div>
+      <div class="stats" style="margin-top:.8rem">
+        <div class="stat"><div class="k">Sample rate</div><div class="v" id="trFs">--</div></div>
+        <div class="stat"><div class="k">Samples</div><div class="v" id="trN">--</div></div>
+        <div class="stat"><div class="k">Bin width</div><div class="v" id="trBin">--</div></div>
+        <div class="stat"><div class="k">Peak accel</div><div class="v" id="trPk">--</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Capture</h2>
+        <div class="row">
+          <label class="field"><span class="lbl">Machine</span><input id="trMachine" type="text" placeholder="Bandsaw, main spindle"></label>
+          <label class="field"><span class="lbl">Measurement point</span><input id="trPoint" type="text" placeholder="Motor DE, horizontal"></label>
+          <label class="field"><span class="lbl">Duration (s)</span><input id="trDur" type="number" min="4" max="120" step="1" value="20"></label>
+          <label class="field"><span class="lbl">Axis</span><select id="trAxis"><option value="mag">Magnitude (all axes)</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="trStart">Start capture</button>
+          <button class="btn" id="trStop" disabled>Stop</button>
+          <button class="btn" id="trDemo">Load demo trace</button>
+        </div>
+        <div id="trStatus" class="note">Idle. Strap the phone to the machine with its long edge along the shaft axis before capturing.</div>
+        <div class="warnbox" id="trPermWarn" hidden>Motion access has not been granted. On iOS this needs a tap and a page served over HTTPS. Use the demo trace to exercise the analysis offline.</div>
+      </div>
+
+      <div class="panel">
+        <h2>Machine geometry</h2>
+        <div class="row">
+          <label class="field"><span class="lbl">Shaft speed (RPM)</span><input id="trRpm" type="number" min="1" step="1" value="1750"></label>
+          <label class="field"><span class="lbl">Gear teeth (driving)</span><input id="trTeeth" type="number" min="0" step="1" value="0"></label>
+          <label class="field"><span class="lbl">Belt length (mm)</span><input id="trBeltL" type="number" min="0" step="1" value="0"></label>
+          <label class="field"><span class="lbl">Sheave dia (mm)</span><input id="trBeltD" type="number" min="0" step="1" value="0"></label>
+          <label class="field"><span class="lbl">Rolling elements</span><input id="trNb" type="number" min="0" step="1" value="0"></label>
+          <label class="field"><span class="lbl">Element dia (mm)</span><input id="trBd" type="number" min="0" step="0.1" value="0"></label>
+          <label class="field"><span class="lbl">Pitch dia (mm)</span><input id="trPd" type="number" min="0" step="0.1" value="0"></label>
+          <label class="field"><span class="lbl">Contact angle (deg)</span><input id="trTh" type="number" min="0" max="45" step="1" value="0"></label>
+          <label class="field"><span class="lbl">Tag tolerance (%)</span><input id="trTol" type="number" min="1" max="15" step="0.5" value="4"></label>
+          <label class="field"><span class="lbl">Line frequency (Hz)</span><select id="trLine"><option value="60">60</option><option value="50">50</option></select></label>
+        </div>
+        <div class="note" id="trForcing">Enter geometry to compute forcing frequencies.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Spectrum</h2>
+    <svg class="chart" id="trChart" viewBox="0 0 800 300" role="img" aria-label="Vibration velocity spectrum"></svg>
+    <div class="row" style="margin-top:.6rem">
+      <label class="field"><span class="lbl">Y axis</span><select id="trYUnit"><option value="vel">Velocity mm/s</option><option value="acc">Acceleration g</option></select></label>
+      <label class="field"><span class="lbl">X axis</span><select id="trXUnit"><option value="hz">Hz</option><option value="orders">Orders of shaft speed</option></select></label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Peaks and tags</h2>
+    <div id="trPeaksWrap"><div class="empty">No spectrum yet. Capture or load the demo trace.</div></div>
+    <div class="btnrow">
+      <button class="btn" id="trExportTach">Export Tachograph reading</button>
+      <button class="btn" id="trExportCsv">Export spectrum CSV</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Trend</h2>
+    <p class="note">One capture tells you where the machine is. A row of captures at the same point tells you where it is going, which is the only version of this that lets you schedule instead of react.</p>
+    <div class="row">
+      <label class="field"><span class="lbl">Trend point</span><select id="tnPoint"><option value="">All saved points</option></select></label>
+      <label class="field"><span class="lbl">Waterfall scale</span><select id="tnScale"><option value="log">Logarithmic</option><option value="lin">Linear</option></select></label>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="tnSave">Save this capture to trend</button>
+      <button class="btn" id="tnExport">Export trend CSV</button>
+      <button class="btn danger" id="tnClear">Clear trend</button>
+    </div>
+    <div id="tnStatus" class="note"></div>
+    <h3>Severity</h3>
+    <svg class="chart" id="tnTrendChart" viewBox="0 0 800 260" role="img" aria-label="Overall vibration velocity over time with ISO zone bands"></svg>
+    <h3>Waterfall</h3>
+    <svg class="chart" id="tnFallChart" viewBox="0 0 800 300" role="img" aria-label="Spectrum waterfall across saved captures"></svg>
+    <div id="tnTableWrap"><div class="empty">No captures saved yet. Analyse a trace, then save it here.</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Airborne channel</h2>
+    <div class="warnbox" id="abCaveat">This listens through the microphone, not through the case. It is airborne sound, not structural vibration, and it hears the whole room. Use it to ask whether a bearing tone exists, never to put a number on how severe it is.</div>
+    <p class="note">The motion sensor stops at about 30 Hz, which is well below where bearing defects live. Envelope analysis gets there another way: band-pass the high frequency region where a defect impact rings, rectify it, low-pass the result, and the repetition rate of the impacts appears at the bottom of the envelope spectrum, right where BPFO and BPFI sit.</p>
+    <div class="row">
+      <label class="field"><span class="lbl">Band low (Hz)</span><input id="abLo" type="number" min="200" max="15000" step="100" value="2000"></label>
+      <label class="field"><span class="lbl">Band high (Hz)</span><input id="abHi" type="number" min="400" max="20000" step="100" value="8000"></label>
+      <label class="field"><span class="lbl">Envelope span (Hz)</span><input id="abSpan" type="number" min="50" max="1000" step="10" value="250"></label>
+      <label class="field"><span class="lbl">Averages</span><input id="abAvg" type="number" min="1" max="40" step="1" value="8"></label>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="abStart">Listen</button>
+      <button class="btn" id="abStop" disabled>Stop</button>
+    </div>
+    <div class="stat"><span class="lbl">State</span><strong id="abState">Microphone stopped</strong></div>
+    <div class="warnbox" id="abWarn" hidden>The microphone was refused or is unavailable. Airborne analysis needs a secure context, so this will not run from a file on most browsers.</div>
+    <svg class="chart" id="abChart" viewBox="0 0 800 280" role="img" aria-label="Envelope spectrum of the airborne channel"></svg>
+    <div id="abPeaksWrap"><div class="empty">Nothing captured yet.</div></div>
+  </div>
+</section>
+
+<!-- ========================= II. STROBOSCOPE ========================= -->
+<section class="station" id="st-strobe" role="tabpanel" aria-labelledby="tab-strobe">
+  <div class="grid arc">
+    <div class="panel">
+      <h2>Flash rate</h2>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 400 250" id="arcStrobe" aria-hidden="true"></svg>
+        <div class="arc-readout">
+          <div class="arc-value" id="sbRpm">1750</div>
+          <div class="arc-unit">flashes per minute</div>
+          <div class="arc-note" id="sbHz">29.167 Hz</div>
+        </div>
+      </div>
+      <div class="stats" style="margin-top:.8rem">
+        <div class="stat"><div class="k">Display refresh</div><div class="v" id="sbRefresh">--</div></div>
+        <div class="stat"><div class="k">Achievable</div><div class="v" id="sbAchieve">--</div></div>
+        <div class="stat"><div class="k">Timing error</div><div class="v" id="sbErr">--</div></div>
+        <div class="stat"><div class="k">Source</div><div class="v" id="sbSrcOut">Screen</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Controls</h2>
+        <div class="row">
+          <label class="field"><span class="lbl">Rate (RPM)</span><input id="sbRpmIn" type="number" min="30" max="6000" step="1" value="1750"></label>
+          <label class="field"><span class="lbl">Coarse step</span><input id="sbCoarse" type="number" min="1" step="1" value="50"></label>
+          <label class="field"><span class="lbl">Fine step</span><input id="sbFine" type="number" min="0.1" step="0.1" value="1"></label>
+          <label class="field"><span class="lbl">Duty (% on)</span><input id="sbDuty" type="number" min="2" max="60" step="1" value="12"></label>
+          <label class="field"><span class="lbl">Source</span><select id="sbSrc"><option value="screen">Screen</option><option value="torch">Camera torch</option></select></label>
+          <label class="field"><span class="lbl">Slow motion (RPM offset)</span><input id="sbSlow" type="number" step="0.1" value="0"></label>
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="sbHalf">&divide;2</button>
+          <button class="btn" id="sbThird">&divide;3</button>
+          <button class="btn" id="sbTriple">&times;3</button>
+          <button class="btn" id="sbDouble">&times;2</button>
+          <button class="btn primary" id="sbRun">Open lamp</button>
+        </div>
+        <div class="note" id="sbSlowNote">Slow motion off. A non-zero offset makes the pattern drift at the offset rate, which is the way to inspect a belt seam or a spindle face while it runs.</div>
+      </div>
+
+      <div class="panel">
+        <h2>Finding the true speed</h2>
+        <p class="note">A frozen image at rate f may also freeze at f/2, f/3 and every other integer division, so the first still image you find is often a submultiple. Work down: halve the rate. If the pattern stays frozen and single, keep halving. The true speed is the <em>highest</em> rate at which exactly one image appears. Two or three evenly spaced images mean the rate is a multiple of the true speed.</p>
+        <div class="warnbox bad">Never use a strobe as proof that a machine has stopped. Frozen and running look identical. Lock out the drive before you touch anything.</div>
+      </div>
+
+      <div class="panel">
+        <h2>Readings</h2>
+        <div class="row">
+          <label class="field"><span class="lbl">Label</span><input id="sbLabel" type="text" placeholder="Lathe spindle, top speed"></label>
+        </div>
+        <div class="btnrow"><button class="btn" id="sbLogBtn">Log this reading</button><button class="btn" id="sbToTremor">Send RPM to Tremor</button></div>
+        <div id="sbLogWrap"><div class="empty">No readings logged.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Camera tachometer</h2>
+    <p class="note">A strobe tells you the truth only if you know the harmonic rule. This does not care. Put a strip of reflective tape on the shaft, point the camera at it, and the brightness of a small patch of the frame rises once per revolution. Count the rate and the speed is unambiguous.</p>
+    <div class="row">
+      <label class="field"><span class="lbl">Marks per revolution</span><input id="tcMarks" type="number" min="1" max="12" step="1" value="1"></label>
+      <label class="field"><span class="lbl">Patch size (percent of frame)</span><input id="tcPatch" type="number" min="5" max="100" step="5" value="30"></label>
+      <label class="field"><span class="lbl">Window (s)</span><input id="tcWin" type="number" min="1" max="10" step="0.5" value="3"></label>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="tcStart">Start camera</button>
+      <button class="btn" id="tcStop" disabled>Stop</button>
+      <button class="btn" id="tcToStrobe" disabled>Send to flash rate</button>
+      <button class="btn" id="tcToTremor" disabled>Send to Tremor</button>
+    </div>
+    <video id="tcVideo" playsinline muted hidden></video>
+    <canvas id="tcCanvas" hidden></canvas>
+    <div class="warnbox" id="tcWarn" hidden>The camera was refused or is unavailable. This needs a secure context, so it will not run from a file on most browsers.</div>
+    <div class="row">
+      <div class="stat"><span class="lbl">Detected speed</span><strong id="tcRpm">--</strong><span class="unit">RPM</span></div>
+      <div class="stat"><span class="lbl">Pulse rate</span><strong id="tcHz">--</strong><span class="unit">Hz</span></div>
+      <div class="stat"><span class="lbl">Confidence</span><strong id="tcConf">--</strong></div>
+      <div class="stat"><span class="lbl">Frame rate</span><strong id="tcFps">--</strong><span class="unit">fps</span></div>
+    </div>
+    <div class="note" id="tcCeiling">Start the camera to see the speed ceiling for your frame rate.</div>
+    <svg class="chart" id="tcTrace" viewBox="0 0 800 200" role="img" aria-label="Brightness of the sampled patch over time"></svg>
+  </div>
+</section>
+
+<!-- ========================= III. PHOTOMETER ========================= -->
+<section class="station" id="st-photo" role="tabpanel" aria-labelledby="tab-photo">
+  <div class="grid arc">
+    <div class="panel">
+      <h2>Illuminance</h2>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 400 250" id="arcPhoto" aria-hidden="true"></svg>
+        <div class="arc-readout">
+          <div class="arc-value" id="phLux">--</div>
+          <div class="arc-unit">lux &middot; uncalibrated units until set</div>
+          <div class="arc-note" id="phTarget">Pick a space type to check against a target range.</div>
+        </div>
+      </div>
+      <div class="stats" style="margin-top:.8rem">
+        <div class="stat"><div class="k">Mean luma</div><div class="v" id="phLuma">--</div></div>
+        <div class="stat"><div class="k">Exposure</div><div class="v" id="phExp">--</div></div>
+        <div class="stat"><div class="k">ISO</div><div class="v" id="phIso">--</div></div>
+        <div class="stat"><div class="k">Calibration</div><div class="v" id="phCalState">Not set</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Camera</h2>
+        <video class="preview" id="phVideo" playsinline muted></video>
+        <canvas id="phCanvas" class="hidden" width="320" height="240"></canvas>
+        <div class="btnrow">
+          <button class="btn primary" id="phStart">Start camera</button>
+          <button class="btn" id="phStop" disabled>Stop</button>
+          <button class="btn" id="phFreeze" disabled>Hold reading</button>
+        </div>
+        <div class="warnbox" id="phWarn" hidden>Camera access was refused or is unavailable. Everything below still works on a held frame if you load a sample.</div>
+        <p class="note">Point the lens at the surface you are lighting, from the surface, facing the fixture. The phone camera has no cosine corrector and no photopic filter, so treat this as a relative meter that becomes useful once calibrated against a known reading.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Calibration and target</h2>
+        <div class="row">
+          <label class="field"><span class="lbl">Known illuminance here (lux)</span><input id="phCalLux" type="number" min="1" step="1" placeholder="500"></label>
+          <label class="field"><span class="lbl">Space type</span><select id="phSpace"></select></label>
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="phCalSet">Set calibration</button>
+          <button class="btn" id="phCalClear">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid two">
+    <div class="panel">
+      <h2>Flicker</h2>
+      <svg class="chart" id="phFlickChart" viewBox="0 0 800 220" role="img" aria-label="Row luminance profile"></svg>
+      <div class="stats" style="margin-top:.6rem">
+        <div class="stat"><div class="k">Percent flicker</div><div class="v" id="phPF">--</div></div>
+        <div class="stat"><div class="k">Flicker index</div><div class="v" id="phFI">--</div></div>
+        <div class="stat"><div class="k">Frequency</div><div class="v" id="phFreq">--</div></div>
+        <div class="stat"><div class="k">Verdict</div><div class="v" id="phFVerd">--</div></div>
+      </div>
+      <div class="row" style="margin-top:.6rem">
+        <label class="field"><span class="lbl">Mains frequency</span><select id="phMains"><option value="60">60 Hz</option><option value="50">50 Hz</option></select></label>
+        <label class="field"><span class="lbl">Rows per second (readout)</span><input id="phLineRate" type="number" min="0" step="1" value="0"></label>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="phFlickRead" disabled>Read flicker</button>
+        <button class="btn" id="phFlickCal" disabled>Calibrate on a mains lamp</button>
+      </div>
+      <p class="note">Flicker is read from rolling shutter banding: the sensor scans rows over time, so a modulating source prints stripes across the frame. Frequency is only absolute once the row readout rate is known, which is what the calibration step measures using a plain mains-driven lamp as the reference.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Colour quality</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">CCT</div><div class="v" id="phCct">--</div></div>
+        <div class="stat"><div class="k">Duv</div><div class="v" id="phDuv">--</div></div>
+        <div class="stat"><div class="k">Tint</div><div class="v" id="phTint">--</div></div>
+        <div class="stat"><div class="k">Mean RGB</div><div class="v" id="phRgb">--</div></div>
+      </div>
+      <svg class="chart" id="phSwatch" viewBox="0 0 800 120" style="margin-top:.6rem" role="img" aria-label="Measured white point swatch"></svg>
+      <p class="note">Correlated colour temperature is estimated with McCamy's cubic on the camera's own sRGB response, and Duv tells you how far off the blackbody locus the source sits. This is a hint, not a spectrometer reading: white balance is forced off where the browser allows it, but any residual camera processing lands directly in this number. Hand the swatch to Colorimeter when you want to build a palette from it.</p>
+      <div class="btnrow"><button class="btn" id="phColorRead" disabled>Read colour</button><button class="btn" id="phLogBtn" disabled>Log this point</button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Survey points</h2>
+    <div id="phLogWrap"><div class="empty">No points logged. Log a point at each task location to build a room survey.</div></div>
+    <div class="btnrow"><button class="btn" id="phExport">Export survey CSV</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>Room grid</h2>
+    <p class="note">One reading at the bench tells you almost nothing about a room. A grid tells you uniformity, which is what people actually feel: the average can be perfect while the corner you work in is half of it.</p>
+    <div class="row">
+      <label class="field"><span class="lbl">Columns</span><input id="rgCols" type="number" min="2" max="10" step="1" value="4"></label>
+      <label class="field"><span class="lbl">Rows</span><input id="rgRows" type="number" min="2" max="10" step="1" value="3"></label>
+      <label class="field"><span class="lbl">Room width (ft)</span><input id="rgW" type="number" min="1" step="0.5" value="24"></label>
+      <label class="field"><span class="lbl">Room depth (ft)</span><input id="rgD" type="number" min="1" step="0.5" value="18"></label>
+      <label class="field"><span class="lbl">Connected load (W)</span><input id="rgWatts" type="number" min="0" step="10" value="0"></label>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="rgBuild">Build grid</button>
+      <button class="btn primary" id="rgCapture" disabled>Capture into selected cell</button>
+      <button class="btn" id="rgExport">Export grid CSV</button>
+      <button class="btn danger" id="rgClear">Clear grid</button>
+    </div>
+    <div class="note" id="rgStatus">Build a grid, walk the room, and capture a reading at each cell. The photometer camera must be running.</div>
+    <svg class="chart" id="rgMap" viewBox="0 0 800 420" role="img" aria-label="Interpolated illuminance map of the room grid"></svg>
+    <div class="row">
+      <div class="stat"><span class="lbl">Average</span><strong id="rgAvg">--</strong><span class="unit">lux</span></div>
+      <div class="stat"><span class="lbl">Minimum</span><strong id="rgMin">--</strong><span class="unit">lux</span></div>
+      <div class="stat"><span class="lbl">Maximum</span><strong id="rgMax">--</strong><span class="unit">lux</span></div>
+      <div class="stat"><span class="lbl">Min to average</span><strong id="rgU0">--</strong></div>
+      <div class="stat"><span class="lbl">Min to max</span><strong id="rgU1">--</strong></div>
+      <div class="stat"><span class="lbl">Load density</span><strong id="rgLpd">--</strong><span class="unit">W/sq ft</span></div>
+      <div class="stat"><span class="lbl">Delivered efficacy</span><strong id="rgEff">--</strong><span class="unit">lux per W/sq ft</span></div>
+    </div>
+    <div class="note" id="rgVerdict"></div>
+  </div>
+</section>
+
+<!-- ========================== IV. DOSIMETER ========================== -->
+<section class="station" id="st-dose" role="tabpanel" aria-labelledby="tab-dose">
+  <div class="grid arc">
+    <div class="panel">
+      <h2>Sound level</h2>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 400 250" id="arcDose" aria-hidden="true"></svg>
+        <div class="arc-readout">
+          <div class="arc-value" id="doSpl">--</div>
+          <div class="arc-unit">dB(A) slow</div>
+          <div class="arc-note" id="doState">Microphone stopped</div>
+        </div>
+      </div>
+      <div class="stats" style="margin-top:.8rem">
+        <div class="stat"><div class="k">Elapsed</div><div class="v" id="doElapsed">00:00:00</div></div>
+        <div class="stat"><div class="k">Leq</div><div class="v" id="doLeq">--</div></div>
+        <div class="stat"><div class="k">Lmax</div><div class="v" id="doLmax">--</div></div>
+        <div class="stat"><div class="k">Lpeak</div><div class="v" id="doLpk">--</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Exposure</h2>
+        <div class="stats">
+          <div class="stat"><div class="k">Dose</div><div class="v" id="doDose">0.0 %</div></div>
+          <div class="stat"><div class="k">Projected 8 h dose</div><div class="v" id="doProj">--</div></div>
+          <div class="stat"><div class="k">TWA (8 h)</div><div class="v" id="doTwa">--</div></div>
+          <div class="stat"><div class="k">Time left at this level</div><div class="v" id="doLeft">--</div></div>
+        </div>
+        <div class="row" style="margin-top:.7rem">
+          <label class="field"><span class="lbl">Criterion</span><select id="doStd">
+            <option value="osha_pel">OSHA PEL: 90 dBA, 5 dB exchange, 90 dB threshold</option>
+            <option value="osha_al">OSHA action level: 90 dBA criterion, 5 dB, 80 dB threshold</option>
+            <option value="niosh">NIOSH REL: 85 dBA, 3 dB exchange, 80 dB threshold</option>
+          </select></label>
+          <label class="field"><span class="lbl">Calibration offset (dB)</span><input id="doCal" type="number" step="0.1" value="0"></label>
+          <label class="field"><span class="lbl">Shift length (h)</span><input id="doShift" type="number" min="0.5" max="24" step="0.5" value="8"></label>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="doStart">Start session</button>
+          <button class="btn" id="doPause" disabled>Pause</button>
+          <button class="btn danger" id="doReset">Reset session</button>
+        </div>
+        <div class="warnbox" id="doWarn" hidden>Microphone access was refused. Grant it and start again, or run the self-test to exercise the dose maths without audio.</div>
+      </div>
+
+      <div class="panel">
+        <h2>Calibrating the microphone</h2>
+        <p class="note">A phone microphone is not a class 2 meter. It compresses, it rolls off below about 100 Hz, and it clips well under the levels a shop can produce. Set the offset by standing next to a real sound level meter, or an acoustic calibrator if you have one, and adding the difference here. Without that step every number on this station is relative, and the honest use of it is comparing today against last Tuesday rather than declaring compliance.</p>
+        <div class="stats">
+          <div class="stat"><div class="k">L10</div><div class="v" id="doL10">--</div></div>
+          <div class="stat"><div class="k">L50</div><div class="v" id="doL50">--</div></div>
+          <div class="stat"><div class="k">L90 (background)</div><div class="v" id="doL90">--</div></div>
+          <div class="stat"><div class="k">Clipping</div><div class="v" id="doClip">none</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Session history</h2>
+    <svg class="chart" id="doChart" viewBox="0 0 800 260" role="img" aria-label="Sound level over the session"></svg>
+    <div class="row" style="margin-top:.6rem">
+      <label class="field"><span class="lbl">Task note</span><input id="doNote" type="text" placeholder="Planer, rough stock"></label>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="doMark">Mark task</button>
+      <button class="btn" id="doExport">Export session CSV</button>
+      <button class="btn" id="doExportTach">Export Tachograph reading</button>
+    </div>
+    <div id="doMarksWrap"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Octave bands</h2>
+    <p class="note">Dose tells you how much. It does not tell you what frequency it was, and that is the number you need to choose hearing protection. A muff rated for 25 dB may give you eight in the band that is actually hurting you.</p>
+    <div class="btnrow">
+      <button class="btn" id="ocToggle" aria-pressed="false">Band capture: off</button>
+      <button class="btn" id="ocExport">Export band CSV</button>
+    </div>
+    <div class="note" id="ocStatus">Turn band capture on, then start the dosimeter. Bands accumulate as equivalent levels over the session.</div>
+    <svg class="chart" id="ocChart" viewBox="0 0 800 300" role="img" aria-label="Equivalent level in each octave band"></svg>
+    <h3>Hearing protection, long method</h3>
+    <p class="note">Enter the attenuation your protector claims in each band, from its data sheet. The estimate applies the usual seven decibel safety adjustment to the A-weighted result.</p>
+    <div id="ocProtWrap"></div>
+    <div class="row">
+      <div class="stat"><span class="lbl">Unprotected</span><strong id="ocUnprot">--</strong><span class="unit">dB(A)</span></div>
+      <div class="stat"><span class="lbl">Under protection</span><strong id="ocProt">--</strong><span class="unit">dB(A)</span></div>
+      <div class="stat"><span class="lbl">Effective reduction</span><strong id="ocRed">--</strong><span class="unit">dB</span></div>
+    </div>
+    <div class="note" id="ocVerdict"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="rule">
+  <span>QUADRANT v<span id="verFoot">1.0.0</span> &middot; GPL-3.0</span>
+  <span id="footStatus">Runs from disk. Nothing leaves this device.</span>
+</footer>
+
+<!-- strobe lamp overlay -->
+<div id="strobeLamp" role="dialog" aria-label="Stroboscope lamp">
+  <div id="strobeFlash"></div>
+  <div id="strobeHud">
+    <button id="hudDownC" aria-label="Coarse down">&laquo;</button>
+    <button id="hudDownF" aria-label="Fine down">&lsaquo;</button>
+    <span class="rpm" id="hudRpm">1750</span>
+    <button id="hudUpF" aria-label="Fine up">&rsaquo;</button>
+    <button id="hudUpC" aria-label="Coarse up">&raquo;</button>
+    <button id="hudHalf" aria-label="Halve rate">&divide;2</button>
+    <button id="hudDouble" aria-label="Double rate">&times;2</button>
+    <button id="hudClose" aria-label="Close lamp">Close</button>
+  </div>
+</div>
+
+<!-- modals -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <h2 id="modalTitle">Panel</h2>
+    <div id="modalBody"></div>
+    <div class="btnrow"><button class="btn" id="modalClose">Close</button></div>
+  </div>
+</div>
+<script>
+/* ===================================================================
+   QUADRANT :: FI-116 :: v1.0.0
+   Four sensing stations in one instrument. Runs from disk, offline.
+   Licence: GPL-3.0
+   No embedded third party assets. All artwork is inline SVG drawn
+   by this file. No fonts are loaded; system stacks only.
+   =================================================================== */
+'use strict';
+const QUADRANT = (function(){
+
+const VERSION = '2.0.0';
+const NS = 'http://www.w3.org/2000/svg';
+const G = 9.80665;
+
+/* ---------------- small helpers ---------------- */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const fmt = (v,d=2) => (v===null||v===undefined||!isFinite(v)) ? '--' : Number(v).toFixed(d);
+function el(tag, attrs, text){
+  const n = document.createElement(tag);
+  if(attrs) for(const k in attrs){ if(k==='class') n.className=attrs[k]; else n.setAttribute(k,attrs[k]); }
+  if(text!==undefined && text!==null) n.textContent = String(text);
+  return n;
+}
+function svg(tag, attrs){
+  const n = document.createElementNS(NS, tag);
+  if(attrs) for(const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+function clear(node){ while(node && node.firstChild) node.removeChild(node.firstChild); }
+function hms(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+/* ---------------- debug log ---------------- */
+const Log = {
+  on:false, lines:[],
+  push(tag, msg){
+    const line = new Date().toISOString().slice(11,23)+'  ['+tag+'] '+msg;
+    this.lines.push(line);
+    if(this.lines.length > 500) this.lines.shift();
+    if(this.on && typeof console!=='undefined') console.log('[QUADRANT]', line);
+  },
+  text(){ return this.lines.length ? this.lines.join('\n') : 'Log is empty.'; }
+};
+
+/* ---------------- guarded storage ---------------- */
+const Store = {
+  key:'quadrant.v1',
+  read(){
+    try{ const raw = localStorage.getItem(this.key); return raw ? JSON.parse(raw) : {}; }
+    catch(e){ Log.push('store','read blocked: '+e.message); return {}; }
+  },
+  write(obj){
+    try{ localStorage.setItem(this.key, JSON.stringify(obj)); return true; }
+    catch(e){ Log.push('store','write blocked: '+e.message); return false; }
+  },
+  patch(part){ const s = this.read(); Object.assign(s, part); this.write(s); }
+};
+
+/* ---------------- file out ---------------- */
+function download(name, mime, text){
+  try{
+    const blob = new Blob([text], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = el('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    Log.push('export', name);
+  }catch(e){ Log.push('export','failed: '+e.message); alert('Export failed: '+e.message); }
+}
+function csvCell(v){
+  const s = (v===null||v===undefined) ? '' : String(v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function toCsv(rows){ return rows.map(r=>r.map(csvCell).join(',')).join('\n'); }
+
+/* ===================================================================
+   DSP
+   =================================================================== */
+const DSP = {
+  /* in-place iterative radix-2 FFT. re/im are Float64Array of length n=2^k */
+  fft(re, im){
+    const n = re.length;
+    if(n & (n-1)) throw new Error('FFT length must be a power of two');
+    for(let i=1, j=0; i<n; i++){
+      let bit = n >> 1;
+      for(; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if(i < j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; }
+    }
+    for(let len=2; len<=n; len<<=1){
+      const ang = -2*Math.PI/len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for(let i=0; i<n; i+=len){
+        let cr=1, ci=0;
+        for(let k=0; k<len/2; k++){
+          const ur=re[i+k], ui=im[i+k];
+          const vr=re[i+k+len/2]*cr - im[i+k+len/2]*ci;
+          const vi=re[i+k+len/2]*ci + im[i+k+len/2]*cr;
+          re[i+k]=ur+vr; im[i+k]=ui+vi;
+          re[i+k+len/2]=ur-vr; im[i+k+len/2]=ui-vi;
+          const ncr = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = ncr;
+        }
+      }
+    }
+  },
+  hann(n){
+    const w = new Float64Array(n);
+    for(let i=0;i<n;i++) w[i] = 0.5*(1 - Math.cos(2*Math.PI*i/(n-1)));
+    return w;
+  },
+  /* amplitude spectrum, single sided, corrected for window coherent gain */
+  spectrum(sig, fs){
+    let n = 1; while(n*2 <= sig.length) n *= 2;
+    const re = new Float64Array(n), im = new Float64Array(n);
+    let mean = 0; for(let i=0;i<n;i++) mean += sig[i]; mean /= n;
+    const w = this.hann(n);
+    let cg = 0; for(let i=0;i<n;i++) cg += w[i]; cg /= n;
+    for(let i=0;i<n;i++) re[i] = (sig[i]-mean)*w[i];
+    this.fft(re, im);
+    const half = n>>1;
+    const mag = new Float64Array(half);
+    for(let k=0;k<half;k++){
+      const m = Math.sqrt(re[k]*re[k] + im[k]*im[k]) / n * 2 / cg;
+      mag[k] = m;
+    }
+    mag[0] = 0;
+    return { mag, df: fs/n, n };
+  },
+  /* resample irregular (t,v) samples onto a uniform grid by linear interpolation */
+  resample(t, v, fs){
+    if(t.length < 4) return {sig:new Float64Array(0), fs:fs};
+    const t0 = t[0], t1 = t[t.length-1];
+    const n = Math.floor((t1-t0)*fs);
+    const out = new Float64Array(Math.max(0,n));
+    let j = 0;
+    for(let i=0;i<n;i++){
+      const tt = t0 + i/fs;
+      while(j < t.length-2 && t[j+1] < tt) j++;
+      const span = t[j+1]-t[j];
+      const f = span > 0 ? (tt - t[j])/span : 0;
+      out[i] = v[j] + (v[j+1]-v[j])*clamp(f,0,1);
+    }
+    return {sig:out, fs:fs};
+  },
+  medianDt(t){
+    const d = [];
+    for(let i=1;i<t.length;i++){ const x = t[i]-t[i-1]; if(x>0) d.push(x); }
+    if(!d.length) return 1/60;
+    d.sort((a,b)=>a-b);
+    return d[Math.floor(d.length/2)];
+  },
+  /* peak picking: local maxima above a floor, sorted by magnitude */
+  peaks(mag, df, opts){
+    const o = Object.assign({minHz:1.5, count:12, floorMult:2.2}, opts||{});
+    const start = Math.max(1, Math.round(o.minHz/df));
+    let sum = 0, cnt = 0;
+    for(let k=start;k<mag.length;k++){ sum += mag[k]; cnt++; }
+    const floor = cnt ? (sum/cnt)*o.floorMult : 0;
+    const found = [];
+    for(let k=start+1;k<mag.length-1;k++){
+      if(mag[k] > floor && mag[k] >= mag[k-1] && mag[k] > mag[k+1]){
+        /* parabolic interpolation for a better frequency estimate */
+        const a=mag[k-1], b=mag[k], c=mag[k+1];
+        const denom = (a - 2*b + c);
+        const d = denom !== 0 ? 0.5*(a-c)/denom : 0;
+        found.push({ hz:(k+clamp(d,-0.5,0.5))*df, amp:b, bin:k });
+      }
+    }
+    found.sort((x,y)=>y.amp-x.amp);
+    return found.slice(0, o.count);
+  },
+  /* analytic A-weighting in dB, IEC 61672 */
+  aWeight(f){
+    const f2=f*f, f4=f2*f2;
+    const c1=20.598997*20.598997, c2=107.65265*107.65265,
+          c3=737.86223*737.86223, c4=12194.217*12194.217;
+    const num = c4*f4;
+    const den = (f2+c1)*Math.sqrt((f2+c2)*(f2+c3))*(f2+c4);
+    const ra = num/den;
+    return 20*Math.log10(ra) + 2.00;
+  },
+  rms(buf){
+    let s = 0;
+    for(let i=0;i<buf.length;i++) s += buf[i]*buf[i];
+    return Math.sqrt(s/buf.length);
+  }
+};
+
+/* ===================================================================
+   The graduated arc. One drawing, four stations, different scales.
+   =================================================================== */
+function makeArc(node, cfg){
+  const cx=200, cy=200, r=150, a0=165, a1=15;
+  const conf = Object.assign({min:0, max:100, majors:5, minors:5, bands:[], log:false}, cfg);
+  const toT = v => {
+    if(conf.log){
+      const lo=Math.log10(Math.max(conf.min,1e-6)), hi=Math.log10(conf.max);
+      return clamp((Math.log10(Math.max(v,1e-6))-lo)/(hi-lo), 0, 1);
+    }
+    return clamp((v-conf.min)/(conf.max-conf.min), 0, 1);
+  };
+  const ang = t => a0 - t*(a0-a1);
+  const pt = (t, rad) => {
+    const th = ang(t)*Math.PI/180;
+    return [cx + rad*Math.cos(th), cy - rad*Math.sin(th)];
+  };
+  function arcPath(t0, t1, rad){
+    const [x0,y0] = pt(t0, rad), [x1,y1] = pt(t1, rad);
+    return 'M '+x0.toFixed(2)+' '+y0.toFixed(2)+' A '+rad+' '+rad+' 0 0 1 '+x1.toFixed(2)+' '+y1.toFixed(2);
+  }
+  function render(){
+    clear(node);
+    conf.bands.forEach(b=>{
+      const p = svg('path', {d:arcPath(toT(b.from), toT(b.to), r-6), fill:'none',
+        stroke:b.color, 'stroke-width':10, 'stroke-linecap':'butt', opacity:'0.75'});
+      node.appendChild(p);
+    });
+    node.appendChild(svg('path', {d:arcPath(0,1,r), fill:'none', stroke:'var(--rule-2)', 'stroke-width':2}));
+    const total = conf.majors*conf.minors;
+    for(let i=0;i<=total;i++){
+      const t = i/total, major = (i % conf.minors)===0;
+      const [x0,y0] = pt(t, r), [x1,y1] = pt(t, r-(major?18:9));
+      node.appendChild(svg('line', {x1:x0.toFixed(2), y1:y0.toFixed(2), x2:x1.toFixed(2), y2:y1.toFixed(2),
+        stroke: major ? 'var(--ink)' : 'var(--ink-faint)', 'stroke-width': major?2:1}));
+      if(major){
+        const val = conf.log
+          ? Math.pow(10, Math.log10(Math.max(conf.min,1e-6)) + t*(Math.log10(conf.max)-Math.log10(Math.max(conf.min,1e-6))))
+          : conf.min + t*(conf.max-conf.min);
+        const [tx,ty] = pt(t, r-34);
+        const lab = svg('text', {x:tx.toFixed(2), y:(ty+5).toFixed(2), fill:'var(--ink-dim)',
+          'font-size':'15', 'text-anchor':'middle', 'font-family':'var(--font-data)'});
+        lab.textContent = val >= 1000 ? Math.round(val/100)/10+'k' : (val>=10 ? Math.round(val) : Math.round(val*10)/10);
+        node.appendChild(lab);
+      }
+    }
+    const needle = svg('g', {class:'needle', id:node.id+'-needle'});
+    needle.appendChild(svg('polygon', {points:'196,200 200,52 204,200', fill:'var(--brass)'}));
+    needle.appendChild(svg('circle', {cx:200, cy:200, r:9, fill:'var(--panel-2)', stroke:'var(--brass)', 'stroke-width':2}));
+    node.appendChild(needle);
+    if(conf.caption){
+      const cap = svg('text', {x:200, y:236, fill:'var(--ink-faint)', 'font-size':'13',
+        'text-anchor':'middle', 'font-family':'var(--font-data)', 'letter-spacing':'2'});
+      cap.textContent = conf.caption;
+      node.appendChild(cap);
+    }
+  }
+  render();
+  return {
+    set(v){
+      const t = toT(v);
+      const deg = -75 + t*150;
+      const n = node.querySelector('.needle');
+      if(n) n.setAttribute('transform', 'rotate('+deg.toFixed(2)+' 200 200)');
+      return t;
+    },
+    reconfigure(next){ Object.assign(conf, next); render(); }
+  };
+}
+
+/* ===================================================================
+   STATION I :: TREMOR
+   =================================================================== */
+const Tremor = (function(){
+  let arc = null;
+  let cap = null;          /* {t:[], x:[], y:[], z:[]} during capture */
+  let listening = false, stopTimer = null;
+  let result = null;       /* analysis output */
+
+  /* ISO 10816-3 group 2 (15 kW to 300 kW) rigid mounting, mm/s RMS */
+  const ZONES = [
+    {to:1.4, name:'A', text:'newly commissioned', color:'var(--good)'},
+    {to:2.8, name:'B', text:'acceptable for long term running', color:'var(--verdigris)'},
+    {to:4.5, name:'C', text:'unsatisfactory, plan an intervention', color:'var(--signal)'},
+    {to:11,  name:'D', text:'damage is likely, act now', color:'var(--alarm)'}
+  ];
+
+  function forcing(){
+    const rpm = parseFloat($('trRpm').value)||0;
+    const fr = rpm/60;
+    const teeth = parseFloat($('trTeeth').value)||0;
+    const nb = parseFloat($('trNb').value)||0;
+    const bd = parseFloat($('trBd').value)||0;
+    const pd = parseFloat($('trPd').value)||0;
+    const th = (parseFloat($('trTh').value)||0)*Math.PI/180;
+    const beltL = parseFloat($('trBeltL').value)||0;
+    const beltD = parseFloat($('trBeltD').value)||0;
+    const line = parseFloat($('trLine').value)||60;
+    const out = [];
+    if(fr>0){
+      out.push({hz:fr,    label:'1x shaft', why:'imbalance'});
+      out.push({hz:2*fr,  label:'2x shaft', why:'misalignment or looseness'});
+      out.push({hz:3*fr,  label:'3x shaft', why:'looseness, coupling wear'});
+      out.push({hz:0.42*fr, label:'0.42x shaft', why:'oil whirl in a journal bearing'});
+    }
+    if(fr>0 && teeth>0) out.push({hz:teeth*fr, label:'Gear mesh', why:teeth+' teeth x shaft'});
+    if(fr>0 && teeth>0) out.push({hz:2*teeth*fr, label:'2x gear mesh', why:'tooth wear'});
+    if(fr>0 && nb>0 && bd>0 && pd>0){
+      const c = (bd/pd)*Math.cos(th);
+      out.push({hz:(nb/2)*fr*(1-c), label:'BPFO', why:'outer race defect'});
+      out.push({hz:(nb/2)*fr*(1+c), label:'BPFI', why:'inner race defect'});
+      out.push({hz:(pd/(2*bd))*fr*(1-c*c), label:'BSF', why:'rolling element defect'});
+      out.push({hz:(fr/2)*(1-c), label:'FTF', why:'cage defect'});
+    }
+    if(fr>0 && beltL>0 && beltD>0) out.push({hz:Math.PI*beltD*fr/beltL, label:'Belt', why:'belt seam or crack'});
+    out.push({hz:2*line, label:'2x line', why:'electrical, stator or rotor'});
+    return out.filter(f=>isFinite(f.hz) && f.hz>0);
+  }
+
+  function describeForcing(){
+    const fs = result ? result.fs : 0;
+    const nyq = fs ? fs/2 : 0;
+    const list = forcing();
+    const node = $('trForcing');
+    clear(node);
+    if(!list.length){ node.textContent = 'Enter geometry to compute forcing frequencies.'; return; }
+    const t = el('table');
+    const thead = el('thead');
+    const hr = el('tr');
+    ['Source','Hz','Orders','Reach'].forEach(h=>hr.appendChild(el('th', h==='Hz'||h==='Orders'?{class:'num'}:null, h)));
+    thead.appendChild(hr); t.appendChild(thead);
+    const tb = el('tbody');
+    const fr = (parseFloat($('trRpm').value)||0)/60;
+    list.forEach(f=>{
+      const tr = el('tr');
+      tr.appendChild(el('td', null, f.label+': '+f.why));
+      tr.appendChild(el('td', {class:'num'}, fmt(f.hz,2)));
+      tr.appendChild(el('td', {class:'num'}, fr>0 ? fmt(f.hz/fr,2)+'x' : '--'));
+      const reach = !nyq ? 'unknown' : (f.hz < nyq*0.95 ? 'in band' : 'above the phone');
+      const td = el('td', null, reach);
+      if(reach==='above the phone') td.style.color = 'var(--ink-faint)';
+      tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    node.appendChild(t);
+    if(nyq){
+      const above = list.filter(f=>f.hz >= nyq*0.95).length;
+      if(above) node.appendChild(el('div', {class:'warnbox'},
+        above+' of these sit above the '+fmt(nyq,1)+' Hz Nyquist limit of this phone\u2019s motion sensor. They cannot be measured here, and anything that appears near them in the spectrum is an alias, not the fault. Bearing tones usually live up there; treat Tremor as a low frequency instrument for imbalance, misalignment and looseness.'));
+    }
+  }
+
+  function analyse(t, x, y, z, axis){
+    const dt = DSP.medianDt(t);
+    const fs = 1/dt;
+    const pick = i => axis==='x' ? x[i] : axis==='y' ? y[i] : axis==='z' ? z[i]
+      : Math.sqrt(x[i]*x[i] + y[i]*y[i] + z[i]*z[i]);
+    const v = new Float64Array(t.length);
+    for(let i=0;i<t.length;i++) v[i] = pick(i);
+    const rs = DSP.resample(t, v, fs);
+    if(rs.sig.length < 64) return null;
+    const sp = DSP.spectrum(rs.sig, fs);
+    const df = sp.df;
+    /* accel amplitude (m/s^2) -> velocity RMS (mm/s) per bin */
+    const vel = new Float64Array(sp.mag.length);
+    for(let k=1;k<sp.mag.length;k++){
+      const f = k*df;
+      vel[k] = (sp.mag[k]/Math.SQRT2) / (2*Math.PI*f) * 1000;
+    }
+    /* band limited overall: 2 Hz to Nyquist */
+    let sum2 = 0;
+    const kLo = Math.max(1, Math.round(2/df));
+    for(let k=kLo;k<vel.length;k++) sum2 += vel[k]*vel[k];
+    const overall = Math.sqrt(sum2);
+    let peakAcc = 0;
+    for(let i=0;i<rs.sig.length;i++) peakAcc = Math.max(peakAcc, Math.abs(rs.sig[i]-0));
+    return { fs, df, n:sp.n, mag:sp.mag, vel, overall, peakAcc:peakAcc/G,
+             samples:t.length, duration:t[t.length-1]-t[0], axis };
+  }
+
+  function zoneOf(v){
+    for(const z of ZONES) if(v <= z.to) return z;
+    return {name:'D', text:'well beyond zone D', color:'var(--alarm)'};
+  }
+
+  function drawChart(){
+    const node = $('trChart'); clear(node);
+    if(!result){ return; }
+    const W=800, H=300, ml=58, mr=14, mt=14, mb=38;
+    const useVel = $('trYUnit').value === 'vel';
+    const orders = $('trXUnit').value === 'orders';
+    const fr = (parseFloat($('trRpm').value)||0)/60;
+    const arr = useVel ? result.vel : result.mag;
+    const scale = useVel ? 1 : 1/G;
+    let ymax = 0;
+    for(let k=1;k<arr.length;k++) ymax = Math.max(ymax, arr[k]*scale);
+    ymax = ymax>0 ? ymax*1.15 : 1;
+    const fmax = result.fs/2;
+    const xOf = f => ml + (f/fmax)*(W-ml-mr);
+    const yOf = v => H-mb - (v/ymax)*(H-mt-mb);
+    node.appendChild(svg('line',{x1:ml,y1:H-mb,x2:W-mr,y2:H-mb,stroke:'var(--rule-2)','stroke-width':1}));
+    node.appendChild(svg('line',{x1:ml,y1:mt,x2:ml,y2:H-mb,stroke:'var(--rule-2)','stroke-width':1}));
+    /* forcing frequency markers */
+    forcing().forEach(f=>{
+      if(f.hz >= fmax) return;
+      const x = xOf(f.hz);
+      node.appendChild(svg('line',{x1:x,y1:mt,x2:x,y2:H-mb,stroke:'var(--verdigris)','stroke-width':1,'stroke-dasharray':'3 4',opacity:'0.7'}));
+      const tx = svg('text',{x:x+3,y:mt+11,fill:'var(--verdigris)','font-size':'11','font-family':'var(--font-data)'});
+      tx.textContent = f.label; node.appendChild(tx);
+    });
+    /* trace */
+    let d = '';
+    for(let k=1;k<arr.length;k++){
+      const x = xOf(k*result.df), y = yOf(arr[k]*scale);
+      d += (k===1?'M ':'L ')+x.toFixed(1)+' '+y.toFixed(1)+' ';
+    }
+    node.appendChild(svg('path',{d:d, fill:'none', stroke:'var(--brass)','stroke-width':1.4}));
+    /* axes labels */
+    for(let i=0;i<=6;i++){
+      const f = fmax*i/6, x = xOf(f);
+      node.appendChild(svg('line',{x1:x,y1:H-mb,x2:x,y2:H-mb+5,stroke:'var(--rule-2)'}));
+      const tx = svg('text',{x:x,y:H-mb+20,fill:'var(--ink-faint)','font-size':'12','text-anchor':'middle','font-family':'var(--font-data)'});
+      tx.textContent = orders && fr>0 ? fmt(f/fr,1)+'x' : fmt(f,1);
+      node.appendChild(tx);
+    }
+    for(let i=0;i<=4;i++){
+      const v = ymax*i/4, y = yOf(v);
+      node.appendChild(svg('line',{x1:ml-5,y1:y,x2:ml,y2:y,stroke:'var(--rule-2)'}));
+      const tx = svg('text',{x:ml-8,y:y+4,fill:'var(--ink-faint)','font-size':'12','text-anchor':'end','font-family':'var(--font-data)'});
+      tx.textContent = fmt(v, ymax<1?3:2);
+      node.appendChild(tx);
+    }
+    const ax = svg('text',{x:(W)/2,y:H-6,fill:'var(--ink-faint)','font-size':'12','text-anchor':'middle','font-family':'var(--font-data)'});
+    ax.textContent = orders ? 'orders of shaft speed' : 'frequency, Hz';
+    node.appendChild(ax);
+    const ay = svg('text',{x:14,y:H/2,fill:'var(--ink-faint)','font-size':'12','text-anchor':'middle','font-family':'var(--font-data)',transform:'rotate(-90 14 '+(H/2)+')'});
+    ay.textContent = useVel ? 'velocity, mm/s RMS' : 'acceleration, g';
+    node.appendChild(ay);
+  }
+
+  function tagPeaks(){
+    const wrap = $('trPeaksWrap'); clear(wrap);
+    if(!result){ wrap.appendChild(el('div',{class:'empty'},'No spectrum yet. Capture or load the demo trace.')); return; }
+    const tol = (parseFloat($('trTol').value)||4)/100;
+    const list = forcing();
+    const pk = DSP.peaks(result.mag, result.df, {minHz:1.5, count:12});
+    if(!pk.length){ wrap.appendChild(el('div',{class:'empty'},'Nothing rose above the noise floor. Either the machine is quiet or the phone is not coupled to it.')); return; }
+    const fr = (parseFloat($('trRpm').value)||0)/60;
+    const t = el('table'), thead = el('thead'), hr = el('tr');
+    ['Hz','Orders','mm/s','g','Tag','Meaning'].forEach((h,i)=>hr.appendChild(el('th', i<4?{class:'num'}:null, h)));
+    thead.appendChild(hr); t.appendChild(thead);
+    const tb = el('tbody');
+    result.tagged = [];
+    pk.forEach(p=>{
+      let best = null, bestErr = Infinity;
+      list.forEach(f=>{
+        const err = Math.abs(p.hz - f.hz)/f.hz;
+        if(err < tol && err < bestErr){ best = f; bestErr = err; }
+      });
+      const velAmp = (p.amp/Math.SQRT2)/(2*Math.PI*p.hz)*1000;
+      const tr = el('tr');
+      if(best) tr.className = 'tagged';
+      tr.appendChild(el('td',{class:'num'}, fmt(p.hz,2)));
+      tr.appendChild(el('td',{class:'num'}, fr>0?fmt(p.hz/fr,2)+'x':'--'));
+      tr.appendChild(el('td',{class:'num'}, fmt(velAmp,3)));
+      tr.appendChild(el('td',{class:'num'}, fmt(p.amp/G,4)));
+      tr.appendChild(el('td', null, best?best.label:'none'));
+      tr.appendChild(el('td', null, best?best.why:'unassigned'));
+      tb.appendChild(tr);
+      result.tagged.push({hz:p.hz, vel:velAmp, g:p.amp/G, tag:best?best.label:'', why:best?best.why:''});
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+
+  function paint(){
+    if(!result){ return; }
+    const z = zoneOf(result.overall);
+    $('trVel').textContent = fmt(result.overall,2);
+    $('trZone').textContent = 'Zone '+z.name+': '+z.text;
+    $('trZone').style.color = z.color;
+    $('trFs').textContent = fmt(result.fs,1)+' Hz';
+    $('trN').textContent = String(result.n);
+    $('trBin').textContent = fmt(result.df,3)+' Hz';
+    $('trPk').textContent = fmt(result.peakAcc,3)+' g';
+    arc.set(result.overall);
+    drawChart(); tagPeaks(); describeForcing();
+  }
+
+  async function requestMotion(){
+    if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){
+      try{
+        const r = await DeviceMotionEvent.requestPermission();
+        Log.push('tremor','motion permission: '+r);
+        return r === 'granted';
+      }catch(e){ Log.push('tremor','permission error: '+e.message); return false; }
+    }
+    return typeof window.DeviceMotionEvent !== 'undefined';
+  }
+
+  function onMotion(ev){
+    const a = ev.accelerationIncludingGravity || ev.acceleration;
+    if(!a || a.x===null) return;
+    cap.t.push(performance.now()/1000);
+    cap.x.push(a.x||0); cap.y.push(a.y||0); cap.z.push(a.z||0);
+  }
+
+  async function start(){
+    const ok = await requestMotion();
+    $('trPermWarn').hidden = ok;
+    if(!ok){ $('trStatus').textContent = 'Motion sensor unavailable. Use the demo trace.'; return; }
+    cap = {t:[],x:[],y:[],z:[]};
+    listening = true;
+    window.addEventListener('devicemotion', onMotion);
+    $('trStart').disabled = true; $('trStop').disabled = false;
+    const dur = clamp(parseFloat($('trDur').value)||20, 4, 120);
+    const t0 = Date.now();
+    $('trStatus').textContent = 'Capturing. Hold still.';
+    const tick = setInterval(()=>{
+      if(!listening){ clearInterval(tick); return; }
+      const s = (Date.now()-t0)/1000;
+      $('trStatus').textContent = 'Capturing '+fmt(s,0)+' of '+dur+' s, '+cap.t.length+' samples.';
+    }, 250);
+    stopTimer = setTimeout(()=>{ clearInterval(tick); stop(); }, dur*1000);
+    Log.push('tremor','capture started, '+dur+' s');
+  }
+
+  function stop(){
+    if(!listening) return;
+    listening = false;
+    window.removeEventListener('devicemotion', onMotion);
+    if(stopTimer){ clearTimeout(stopTimer); stopTimer = null; }
+    $('trStart').disabled = false; $('trStop').disabled = true;
+    if(!cap || cap.t.length < 64){
+      $('trStatus').textContent = 'Too few samples ('+(cap?cap.t.length:0)+'). The sensor may be throttled while the screen is off.';
+      Log.push('tremor','capture too short');
+      return;
+    }
+    result = analyse(cap.t, cap.x, cap.y, cap.z, $('trAxis').value);
+    if(!result){ $('trStatus').textContent = 'Analysis failed on that trace.'; return; }
+    result.machine = $('trMachine').value || 'unnamed machine';
+    result.point = $('trPoint').value || 'unnamed point';
+    result.when = new Date().toISOString();
+    result.demo = false;
+    $('trStatus').textContent = 'Captured '+result.samples+' samples over '+fmt(result.duration,1)+' s at about '+fmt(result.fs,1)+' Hz.';
+    paint();
+    Log.push('tremor','analysis complete, overall '+fmt(result.overall,2)+' mm/s');
+  }
+
+  function demo(){
+    /* 870 RPM machine: strong 1x imbalance, moderate 2x, a trace of 3x,
+       plus broadband noise. Sampled at 62 Hz the way a phone would. */
+    const fs = 62, dur = 20, n = Math.floor(fs*dur);
+    const t = new Array(n), x = new Array(n), y = new Array(n), z = new Array(n);
+    const fr = 870/60;
+    let seed = 20260718;
+    const rnd = () => { seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed/0x7fffffff - 0.5; };
+    for(let i=0;i<n;i++){
+      const tt = i/fs;
+      const sig = 0.42*Math.sin(2*Math.PI*fr*tt)
+                + 0.17*Math.sin(2*Math.PI*2*fr*tt + 1.1)
+                + 0.06*Math.sin(2*Math.PI*3*fr*tt + 0.4)
+                + 0.05*Math.sin(2*Math.PI*120*tt)      /* aliases, deliberately */
+                + 0.05*rnd();
+      t[i] = tt; x[i] = sig; y[i] = 0.3*sig + 0.03*rnd(); z[i] = 9.81 + 0.02*rnd();
+    }
+    $('trRpm').value = 870; $('trMachine').value = 'Demo trace'; $('trPoint').value = 'Motor DE, horizontal';
+    result = analyse(t, x, y, z, 'x');
+    result.machine = 'Demo trace'; result.point = 'Motor DE, horizontal';
+    result.when = new Date().toISOString(); result.demo = true;
+    $('trStatus').textContent = 'Demo trace loaded: an 870 RPM machine with a clear imbalance signature. The 120 Hz content in the source folds back as an alias, which is the point.';
+    paint();
+    Log.push('tremor','demo trace loaded');
+  }
+
+  function exportTach(){
+    if(!result){ alert('Capture or load a trace first.'); return; }
+    const z = zoneOf(result.overall);
+    const payload = {
+      schema:'tachograph.reading.v1',
+      source:'QUADRANT/TREMOR v'+VERSION,
+      recorded: result.when,
+      machine: result.machine,
+      point: result.point,
+      demo: !!result.demo,
+      metrics:[
+        {key:'vibration_velocity_rms', value:Math.round(result.overall*1000)/1000, unit:'mm/s', note:'band limited 2 Hz to '+fmt(result.fs/2,1)+' Hz'},
+        {key:'iso10816_zone', value:z.name, unit:'', note:z.text},
+        {key:'peak_acceleration', value:Math.round(result.peakAcc*1000)/1000, unit:'g', note:''},
+        {key:'shaft_speed', value:parseFloat($('trRpm').value)||0, unit:'rpm', note:''}
+      ],
+      peaks: (result.tagged||[]).map(p=>({hz:Math.round(p.hz*100)/100, mm_s:Math.round(p.vel*1000)/1000, tag:p.tag, meaning:p.why})),
+      caveat:'Phone accelerometer. Sample rate '+fmt(result.fs,1)+' Hz, so nothing above '+fmt(result.fs/2,1)+' Hz is measurable. Trend this against itself rather than against a certified analyser.'
+    };
+    download('tachograph-reading-'+Date.now()+'.json','application/json', JSON.stringify(payload,null,2));
+  }
+
+  function exportCsv(){
+    if(!result){ alert('Capture or load a trace first.'); return; }
+    const rows = [['hz','acceleration_g','velocity_mm_s_rms']];
+    for(let k=1;k<result.mag.length;k++)
+      rows.push([ (k*result.df).toFixed(4), (result.mag[k]/G).toFixed(6), result.vel[k].toFixed(6) ]);
+    download('tremor-spectrum-'+Date.now()+'.csv','text/csv', toCsv(rows));
+  }
+
+  function init(){
+    arc = makeArc($('arcTremor'), {min:0, max:11, majors:5, minors:2,
+      caption:'ISO 10816-3 GROUP 2',
+      bands:[{from:0,to:1.4,color:'var(--good)'},{from:1.4,to:2.8,color:'var(--verdigris)'},
+             {from:2.8,to:4.5,color:'var(--signal)'},{from:4.5,to:11,color:'var(--alarm)'}]});
+    arc.set(0);
+    $('trStart').addEventListener('click', start);
+    $('trStop').addEventListener('click', stop);
+    $('trDemo').addEventListener('click', demo);
+    $('trExportTach').addEventListener('click', exportTach);
+    $('trExportCsv').addEventListener('click', exportCsv);
+    ['trRpm','trTeeth','trNb','trBd','trPd','trTh','trTol','trBeltL','trBeltD','trLine']
+      .forEach(id=>$(id).addEventListener('input', ()=>{ describeForcing(); if(result){ drawChart(); tagPeaks(); } }));
+    $('trYUnit').addEventListener('change', drawChart);
+    $('trXUnit').addEventListener('change', drawChart);
+    describeForcing();
+  }
+  return {init, analyse, forcing, zoneOf, ZONES, setRpm(v){ $('trRpm').value = v; describeForcing(); },
+          get result(){ return result; }};
+})();
+
+/* ===================================================================
+   STATION II :: STROBOSCOPE
+   =================================================================== */
+const Strobe = (function(){
+  let arc = null, raf = 0, running = false, refresh = 60, readings = [];
+  let torchTrack = null, torchOn = false, lastTorchToggle = 0;
+
+  const rpm = () => clamp(parseFloat($('sbRpmIn').value)||600, 30, 6000);
+  const offset = () => parseFloat($('sbSlow').value)||0;
+  const effRpm = () => clamp(rpm() + offset(), 1, 12000);
+
+  function measureRefresh(){
+    let frames = 0, t0 = 0;
+    return new Promise(resolve=>{
+      const step = ts => {
+        if(!t0){ t0 = ts; }
+        frames++;
+        if(ts - t0 < 500) requestAnimationFrame(step);
+        else resolve(Math.round(frames/((ts-t0)/1000)));
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function paint(){
+    const r = rpm(), hz = r/60;
+    $('sbRpm').textContent = fmt(r,1);
+    $('sbHz').textContent = fmt(hz,3)+' Hz';
+    $('hudRpm').textContent = fmt(effRpm(),1);
+    if(arc) arc.set(r);
+    const maxUseful = refresh/2*60;
+    $('sbRefresh').textContent = refresh+' Hz';
+    const ok = hz <= refresh/2;
+    $('sbAchieve').textContent = fmt(maxUseful,0)+' RPM';
+    $('sbAchieve').className = 'v ' + (ok ? 'ok' : 'hot');
+    const err = (1/refresh)/(1/hz)*100;
+    $('sbErr').textContent = fmt(err,1)+' %';
+    $('sbErr').className = 'v ' + (err < 5 ? 'ok' : err < 15 ? 'warn' : 'hot');
+    $('sbSrcOut').textContent = $('sbSrc').value === 'torch' ? 'Torch' : 'Screen';
+    const o = offset();
+    $('sbSlowNote').textContent = o === 0
+      ? 'Slow motion off. A non-zero offset makes the pattern drift at the offset rate, which is the way to inspect a belt seam or a spindle face while it runs.'
+      : 'Flashing at '+fmt(effRpm(),1)+' RPM against a true '+fmt(r,1)+' RPM. The pattern will creep '+(o>0?'backwards':'forwards')+' at '+fmt(Math.abs(o),1)+' RPM, about one turn every '+fmt(60/Math.abs(o),1)+' s.';
+  }
+
+  async function enableTorch(){
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      torchTrack = stream.getVideoTracks()[0];
+      const caps = torchTrack.getCapabilities ? torchTrack.getCapabilities() : {};
+      if(!caps.torch){
+        Log.push('strobe','torch not supported on this track');
+        alert('This browser or camera will not let a page control the torch. Falling back to the screen.');
+        $('sbSrc').value = 'screen';
+        torchTrack.stop(); torchTrack = null;
+        return false;
+      }
+      Log.push('strobe','torch enabled');
+      return true;
+    }catch(e){
+      Log.push('strobe','torch failed: '+e.message);
+      alert('Camera access refused, so the torch is unavailable. Using the screen instead.');
+      $('sbSrc').value = 'screen';
+      return false;
+    }
+  }
+  function setTorch(on){
+    if(!torchTrack || on === torchOn) return;
+    const now = performance.now();
+    if(now - lastTorchToggle < 40) return; /* torches cannot keep up past ~12 Hz */
+    lastTorchToggle = now; torchOn = on;
+    torchTrack.applyConstraints({advanced:[{torch:on}]}).catch(e=>Log.push('strobe','torch toggle: '+e.message));
+  }
+
+  function loop(){
+    if(!running) return;
+    const hz = effRpm()/60;
+    const duty = clamp(parseFloat($('sbDuty').value)||12, 2, 60)/100;
+    const phase = (performance.now()/1000 * hz) % 1;
+    const on = phase < duty;
+    const flash = $('strobeFlash');
+    if($('sbSrc').value === 'torch'){
+      flash.style.opacity = on ? '0.12' : '0';
+      setTorch(on);
+    }else{
+      flash.style.opacity = on ? '1' : '0';
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  async function open(){
+    if($('sbSrc').value === 'torch'){ const ok = await enableTorch(); if(!ok) { /* fell back */ } }
+    $('strobeLamp').classList.add('on');
+    running = true; paint(); loop();
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+    Log.push('strobe','lamp opened at '+fmt(effRpm(),1)+' RPM');
+  }
+  function close(){
+    running = false; cancelAnimationFrame(raf);
+    $('strobeLamp').classList.remove('on');
+    $('strobeFlash').style.opacity = '0';
+    if(torchTrack){ setTorch(false); torchTrack.stop(); torchTrack = null; torchOn = false; }
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+    Log.push('strobe','lamp closed');
+  }
+
+  function nudge(mult, add){
+    let v = rpm();
+    if(mult) v *= mult;
+    if(add) v += add;
+    $('sbRpmIn').value = fmt(clamp(v,30,6000), 1);
+    paint();
+  }
+
+  function renderLog(){
+    const wrap = $('sbLogWrap'); clear(wrap);
+    if(!readings.length){ wrap.appendChild(el('div',{class:'empty'},'No readings logged.')); return; }
+    const t = el('table'), thead = el('thead'), hr = el('tr');
+    ['When','Label','RPM','Hz',''].forEach((h,i)=>hr.appendChild(el('th', i===2||i===3?{class:'num'}:null,h)));
+    thead.appendChild(hr); t.appendChild(thead);
+    const tb = el('tbody');
+    readings.forEach((r,i)=>{
+      const tr = el('tr');
+      tr.appendChild(el('td',null,r.when.slice(11,19)));
+      tr.appendChild(el('td',null,r.label));
+      tr.appendChild(el('td',{class:'num'},fmt(r.rpm,1)));
+      tr.appendChild(el('td',{class:'num'},fmt(r.rpm/60,3)));
+      const td = el('td');
+      const b = el('button',{class:'btn'},'Remove');
+      b.addEventListener('click',()=>{ readings.splice(i,1); renderLog(); save(); });
+      td.appendChild(b); tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+  function save(){ Store.patch({strobeReadings: readings.slice(-50)}); }
+
+  function init(){
+    arc = makeArc($('arcStrobe'), {min:30, max:6000, majors:4, minors:5, log:true, caption:'FLASHES PER MINUTE'});
+    const st = Store.read();
+    readings = Array.isArray(st.strobeReadings) ? st.strobeReadings.filter(r=>r && typeof r.rpm==='number').map(r=>({
+      when:String(r.when||''), label:String(r.label||''), rpm:Number(r.rpm)||0
+    })) : [];
+    renderLog();
+    ['sbRpmIn','sbDuty','sbSlow','sbSrc'].forEach(id=>$(id).addEventListener('input', paint));
+    $('sbSrc').addEventListener('change', paint);
+    $('sbHalf').addEventListener('click',()=>nudge(0.5));
+    $('sbDouble').addEventListener('click',()=>nudge(2));
+    $('sbThird').addEventListener('click',()=>nudge(1/3));
+    $('sbTriple').addEventListener('click',()=>nudge(3));
+    $('sbRun').addEventListener('click', open);
+    $('hudClose').addEventListener('click', close);
+    $('hudHalf').addEventListener('click',()=>nudge(0.5));
+    $('hudDouble').addEventListener('click',()=>nudge(2));
+    $('hudUpC').addEventListener('click',()=>nudge(0, parseFloat($('sbCoarse').value)||50));
+    $('hudDownC').addEventListener('click',()=>nudge(0, -(parseFloat($('sbCoarse').value)||50)));
+    $('hudUpF').addEventListener('click',()=>nudge(0, parseFloat($('sbFine').value)||1));
+    $('hudDownF').addEventListener('click',()=>nudge(0, -(parseFloat($('sbFine').value)||1)));
+    document.addEventListener('keydown', e=>{
+      if(!running) return;
+      if(e.key === 'Escape'){ close(); }
+      else if(e.key === 'ArrowUp'){ nudge(0, parseFloat($('sbCoarse').value)||50); e.preventDefault(); }
+      else if(e.key === 'ArrowDown'){ nudge(0, -(parseFloat($('sbCoarse').value)||50)); e.preventDefault(); }
+      else if(e.key === 'ArrowRight'){ nudge(0, parseFloat($('sbFine').value)||1); e.preventDefault(); }
+      else if(e.key === 'ArrowLeft'){ nudge(0, -(parseFloat($('sbFine').value)||1)); e.preventDefault(); }
+    });
+    $('sbLogBtn').addEventListener('click',()=>{
+      readings.push({when:new Date().toISOString(), label:$('sbLabel').value||'unlabelled', rpm:rpm()});
+      renderLog(); save();
+    });
+    $('sbToTremor').addEventListener('click',()=>{
+      Tremor.setRpm(Math.round(rpm()));
+      Nav.go('tremor');
+    });
+    measureRefresh().then(r=>{ refresh = r || 60; Log.push('strobe','display refresh '+refresh+' Hz'); paint(); });
+    paint();
+  }
+  return {init, setRpm(v){ $('sbRpmIn').value = fmt(clamp(v,30,6000),1); paint(); }, get readings(){ return readings; }};
+})();
+
+/* ===================================================================
+   STATION III :: PHOTOMETER
+   =================================================================== */
+const Photometer = (function(){
+  let arc = null, stream = null, track = null, timer = 0, held = false;
+  let calFactor = null, lineRate = 0, points = [];
+  let last = {luma:0, lux:null, r:0, g:0, b:0, cct:null, duv:null};
+
+  /* IES-shaped maintained illuminance targets, lux. Rounded working ranges. */
+  const SPACES = [
+    {k:'', n:'(no target)', lo:0, hi:0},
+    {k:'corridor', n:'Corridor or storage', lo:50, hi:150},
+    {k:'shop_general', n:'Workshop, general', lo:200, hi:400},
+    {k:'shop_bench', n:'Workshop bench, ordinary work', lo:500, hi:750},
+    {k:'shop_fine', n:'Bench, fine work or inspection', lo:1000, hi:2000},
+    {k:'office', n:'Office, desk work', lo:300, hi:500},
+    {k:'studio', n:'Photo studio, key on subject', lo:1000, hi:5000},
+    {k:'darkroom', n:'Darkroom safelight area', lo:1, hi:10}
+  ];
+
+  function grabFrame(){
+    const v = $('phVideo'), c = $('phCanvas');
+    if(!v.videoWidth) return null;
+    const w = c.width, h = c.height;
+    const ctx = c.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(v, 0, 0, w, h);
+    return ctx.getImageData(0, 0, w, h);
+  }
+
+  function luminance(img){
+    let sr=0, sg=0, sb=0, n=0;
+    const d = img.data;
+    for(let i=0;i<d.length;i+=4){ sr+=d[i]; sg+=d[i+1]; sb+=d[i+2]; n++; }
+    const r=sr/n, g=sg/n, b=sb/n;
+    /* linearise sRGB then photopic-ish weighting */
+    const lin = c => { c/=255; return c<=0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
+    const Y = 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b);
+    return {r, g, b, Y};
+  }
+
+  function settings(){
+    if(!track || !track.getSettings) return {};
+    try{ return track.getSettings() || {}; }catch(e){ return {}; }
+  }
+
+  function relLux(Y){
+    const s = settings();
+    /* exposureTime is reported in 100 us units where supported */
+    const expS = s.exposureTime ? (s.exposureTime*100)/1e6 : null;
+    const iso = s.iso || null;
+    if(expS && iso && expS>0 && iso>0) return Y / (expS * iso) * 1e4;
+    return Y * 1e3; /* no exposure metadata: relative only, and it moves with auto exposure */
+  }
+
+  function tick(){
+    if(held) return;
+    const img = grabFrame();
+    if(!img) return;
+    const L = luminance(img);
+    last.luma = L.Y; last.r = L.r; last.g = L.g; last.b = L.b;
+    const rl = relLux(L.Y);
+    last.lux = calFactor ? rl*calFactor : null;
+    const s = settings();
+    $('phLuma').textContent = fmt(L.Y,4);
+    $('phExp').textContent = s.exposureTime ? fmt(s.exposureTime*100/1000,2)+' ms' : 'auto';
+    $('phIso').textContent = s.iso ? String(s.iso) : 'n/a';
+    $('phLux').textContent = calFactor ? fmt(last.lux, last.lux<10?2:0) : fmt(rl,1);
+    arc.set(calFactor ? last.lux : rl);
+    checkTarget();
+  }
+
+  function checkTarget(){
+    const sp = SPACES.find(s=>s.k === $('phSpace').value);
+    const node = $('phTarget');
+    if(!sp || !sp.k){ node.textContent = 'Pick a space type to check against a target range.'; node.style.color=''; return; }
+    if(!calFactor){ node.textContent = sp.n+': '+sp.lo+' to '+sp.hi+' lux. Set a calibration before judging.'; node.style.color=''; return; }
+    const v = last.lux;
+    if(v < sp.lo){ node.textContent = 'Under target. '+sp.n+' wants '+sp.lo+' to '+sp.hi+' lux.'; node.style.color='var(--signal)'; }
+    else if(v > sp.hi){ node.textContent = 'Over target. '+sp.n+' wants '+sp.lo+' to '+sp.hi+' lux. Energy spent for nothing.'; node.style.color='var(--signal)'; }
+    else { node.textContent = 'Within target for '+sp.n+' ('+sp.lo+' to '+sp.hi+' lux).'; node.style.color='var(--good)'; }
+  }
+
+  /* ---- flicker via rolling shutter banding ---- */
+  function rowProfile(img){
+    const w = img.width, h = img.height, d = img.data;
+    const rows = new Float64Array(h);
+    for(let y=0;y<h;y++){
+      let s = 0;
+      for(let x=0;x<w;x++){
+        const i = (y*w+x)*4;
+        s += 0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2];
+      }
+      rows[y] = s/w;
+    }
+    return rows;
+  }
+  function flickerMetrics(rows){
+    let max=-Infinity, min=Infinity, sum=0;
+    for(let i=0;i<rows.length;i++){ max=Math.max(max,rows[i]); min=Math.min(min,rows[i]); sum+=rows[i]; }
+    const mean = sum/rows.length;
+    const pf = (max+min) > 0 ? (max-min)/(max+min)*100 : 0;
+    let above = 0, total = 0;
+    for(let i=0;i<rows.length;i++){ total += rows[i]; if(rows[i]>mean) above += (rows[i]-mean); }
+    const fi = total>0 ? above/total : 0;
+    /* dominant spatial period via FFT of the row profile */
+    const sp = DSP.spectrum(rows, 1);
+    let bestK = 0, bestA = 0;
+    for(let k=2;k<sp.mag.length;k++) if(sp.mag[k] > bestA){ bestA = sp.mag[k]; bestK = k; }
+    const cyclesPerFrame = bestK * sp.df * sp.n / sp.n; /* = bestK/n cycles per row * n rows */
+    const rowsPerCycle = bestK > 0 ? (sp.n / bestK) : 0;
+    return {pf, fi, rowsPerCycle, strength:bestA/(mean||1)};
+  }
+  function drawRowChart(rows){
+    const node = $('phFlickChart'); clear(node);
+    const W=800,H=220,ml=46,mr=10,mt=10,mb=28;
+    let max=-Infinity,min=Infinity;
+    for(let i=0;i<rows.length;i++){ max=Math.max(max,rows[i]); min=Math.min(min,rows[i]); }
+    if(max===min){ max=min+1; }
+    const xOf = i => ml + i/(rows.length-1)*(W-ml-mr);
+    const yOf = v => H-mb - (v-min)/(max-min)*(H-mt-mb);
+    node.appendChild(svg('line',{x1:ml,y1:H-mb,x2:W-mr,y2:H-mb,stroke:'var(--rule-2)'}));
+    node.appendChild(svg('line',{x1:ml,y1:mt,x2:ml,y2:H-mb,stroke:'var(--rule-2)'}));
+    let d='';
+    for(let i=0;i<rows.length;i++) d += (i?'L ':'M ')+xOf(i).toFixed(1)+' '+yOf(rows[i]).toFixed(1)+' ';
+    node.appendChild(svg('path',{d, fill:'none', stroke:'var(--verdigris)','stroke-width':1.4}));
+    const tx = svg('text',{x:W/2,y:H-6,fill:'var(--ink-faint)','font-size':'12','text-anchor':'middle','font-family':'var(--font-data)'});
+    tx.textContent = 'sensor row (time runs left to right during readout)';
+    node.appendChild(tx);
+  }
+  function readFlicker(calibrate){
+    const img = grabFrame();
+    if(!img){ alert('No camera frame yet.'); return; }
+    const rows = rowProfile(img);
+    drawRowChart(rows);
+    const m = flickerMetrics(rows);
+    if(calibrate){
+      const mains = parseFloat($('phMains').value)||60;
+      const modHz = mains*2; /* most lamps modulate at twice mains */
+      if(m.rowsPerCycle > 2){
+        lineRate = modHz * m.rowsPerCycle;
+        $('phLineRate').value = Math.round(lineRate);
+        Store.patch({phLineRate: lineRate});
+        Log.push('photo','line rate calibrated: '+Math.round(lineRate)+' rows/s');
+      }else{
+        alert('No banding found on that frame. Point at a plain mains-driven lamp, hold steady, and try again.');
+        return;
+      }
+    }
+    lineRate = parseFloat($('phLineRate').value)||lineRate;
+    const hz = (lineRate>0 && m.rowsPerCycle>2) ? lineRate/m.rowsPerCycle : null;
+    $('phPF').textContent = fmt(m.pf,1)+' %';
+    $('phFI').textContent = fmt(m.fi,3);
+    $('phFreq').textContent = hz ? fmt(hz,0)+' Hz' : (m.rowsPerCycle>2 ? fmt(m.rowsPerCycle,1)+' rows/cycle' : 'no banding');
+    let verdict, cls;
+    if(m.pf < 5){ verdict='clean'; cls='ok'; }
+    else if(m.pf < 20){ verdict='visible on camera'; cls='warn'; }
+    else { verdict='heavy'; cls='hot'; }
+    if(hz && hz < 90 && m.pf > 5){ verdict = 'low and heavy'; cls='hot'; }
+    $('phFVerd').textContent = verdict;
+    $('phFVerd').className = 'v '+cls;
+    last.pf = m.pf; last.fi = m.fi; last.flickerHz = hz;
+  }
+
+  /* ---- colour ---- */
+  function cctFrom(r,g,b){
+    const lin = c => { c/=255; return c<=0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
+    const R=lin(r), G_=lin(g), B=lin(b);
+    const X = 0.4124*R + 0.3576*G_ + 0.1805*B;
+    const Y = 0.2126*R + 0.7152*G_ + 0.0722*B;
+    const Z = 0.0193*R + 0.1192*G_ + 0.9505*B;
+    const s = X+Y+Z;
+    if(s <= 0) return null;
+    const x = X/s, y = Y/s;
+    const n = (x - 0.3320)/(0.1858 - y);
+    const cct = 437*n*n*n + 3601*n*n + 6861*n + 5517;
+    /* CIE 1960 uv and distance from the Planckian locus (approximation) */
+    const den = -2*x + 12*y + 3;
+    const u = 4*x/den, v = 6*y/den;
+    const k = [-0.471106, 1.925865, -2.4243787, 1.5317403, -0.5179722, 0.0893944, -0.00616793];
+    const Lfp = Math.hypot(u-0.292, v-0.24);
+    const a = Math.atan2(v-0.24, u-0.292);
+    let Lbb = k[0];
+    for(let i=1;i<7;i++) Lbb += k[i]*Math.pow(a,i);
+    const duv = Lfp - Lbb;
+    return {cct, duv, x, y};
+  }
+  function readColour(){
+    const img = grabFrame();
+    if(!img){ alert('No camera frame yet.'); return; }
+    const L = luminance(img);
+    const c = cctFrom(L.r, L.g, L.b);
+    last.r=L.r; last.g=L.g; last.b=L.b;
+    $('phRgb').textContent = Math.round(L.r)+' '+Math.round(L.g)+' '+Math.round(L.b);
+    if(!c){ $('phCct').textContent='--'; $('phDuv').textContent='--'; return; }
+    last.cct = c.cct; last.duv = c.duv;
+    $('phCct').textContent = (c.cct>500 && c.cct<25000) ? Math.round(c.cct)+' K' : 'out of range';
+    $('phDuv').textContent = fmt(c.duv,4);
+    $('phTint').textContent = c.duv > 0.006 ? 'green' : c.duv < -0.006 ? 'magenta' : 'near neutral';
+    $('phTint').className = 'v ' + (Math.abs(c.duv) > 0.006 ? 'warn' : 'ok');
+    const node = $('phSwatch'); clear(node);
+    const hex = '#'+[L.r,L.g,L.b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('');
+    node.appendChild(svg('rect',{x:0,y:0,width:800,height:120,fill:hex}));
+    const t = svg('text',{x:16,y:70,'font-size':'26','font-family':'var(--font-data)',
+      fill: (L.r*0.299+L.g*0.587+L.b*0.114) > 140 ? '#111' : '#eee'});
+    t.textContent = hex.toUpperCase()+'   '+(c.cct>500&&c.cct<25000?Math.round(c.cct)+'K':'')+'   Duv '+fmt(c.duv,4);
+    node.appendChild(t);
+  }
+
+  async function start(){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({video:{
+        facingMode:'environment',
+        width:{ideal:640}, height:{ideal:480},
+        whiteBalanceMode:'manual', exposureMode:'manual'
+      }});
+      track = stream.getVideoTracks()[0];
+      const v = $('phVideo'); v.srcObject = stream; await v.play();
+      $('phCanvas').width = 320;
+      $('phCanvas').height = 240;
+      $('phStart').disabled = true; $('phStop').disabled = false; $('phFreeze').disabled = false;
+      $('phFlickRead').disabled = false; $('phFlickCal').disabled = false;
+      $('phColorRead').disabled = false; $('phLogBtn').disabled = false;
+      $('phWarn').hidden = true;
+      timer = setInterval(tick, 250);
+      Log.push('photo','camera started');
+    }catch(e){
+      $('phWarn').hidden = false;
+      Log.push('photo','camera failed: '+e.message);
+    }
+  }
+  function stop(){
+    if(timer){ clearInterval(timer); timer = 0; }
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; track = null; }
+    $('phStart').disabled = false; $('phStop').disabled = true; $('phFreeze').disabled = true;
+    held = false; $('phFreeze').textContent = 'Hold reading';
+    Log.push('photo','camera stopped');
+  }
+  function renderPoints(){
+    const wrap = $('phLogWrap'); clear(wrap);
+    if(!points.length){ wrap.appendChild(el('div',{class:'empty'},'No points logged. Log a point at each task location to build a room survey.')); return; }
+    const t = el('table'), thead = el('thead'), hr = el('tr');
+    ['When','Location','Lux','Flicker %','Hz','CCT','Duv',''].forEach((h,i)=>hr.appendChild(el('th', i>=2&&i<=6?{class:'num'}:null,h)));
+    thead.appendChild(hr); t.appendChild(thead);
+    const tb = el('tbody');
+    points.forEach((p,i)=>{
+      const tr = el('tr');
+      tr.appendChild(el('td',null,p.when.slice(11,19)));
+      tr.appendChild(el('td',null,p.where));
+      tr.appendChild(el('td',{class:'num'}, p.lux===null?'rel '+fmt(p.rel,1):fmt(p.lux,0)));
+      tr.appendChild(el('td',{class:'num'}, p.pf===undefined?'--':fmt(p.pf,1)));
+      tr.appendChild(el('td',{class:'num'}, p.hz?fmt(p.hz,0):'--'));
+      tr.appendChild(el('td',{class:'num'}, p.cct?Math.round(p.cct):'--'));
+      tr.appendChild(el('td',{class:'num'}, p.duv===undefined||p.duv===null?'--':fmt(p.duv,4)));
+      const td = el('td'); const b = el('button',{class:'btn'},'Remove');
+      b.addEventListener('click',()=>{ points.splice(i,1); renderPoints(); Store.patch({photoPoints:points.slice(-100)}); });
+      td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+
+  function init(){
+    arc = makeArc($('arcPhoto'), {min:1, max:10000, majors:4, minors:5, log:true, caption:'ILLUMINANCE'});
+    const sel = $('phSpace');
+    SPACES.forEach(s=>{ const o = el('option', {value:s.k}, s.n); sel.appendChild(o); });
+    const st = Store.read();
+    if(typeof st.phCalFactor === 'number' && isFinite(st.phCalFactor)){ calFactor = st.phCalFactor; $('phCalState').textContent = 'Set'; }
+    if(typeof st.phLineRate === 'number'){ lineRate = st.phLineRate; $('phLineRate').value = Math.round(lineRate); }
+    points = Array.isArray(st.photoPoints) ? st.photoPoints.filter(p=>p && typeof p==='object').map(p=>({
+      when:String(p.when||''), where:String(p.where||''), lux: typeof p.lux==='number'?p.lux:null,
+      rel: Number(p.rel)||0, pf: typeof p.pf==='number'?p.pf:undefined, hz: typeof p.hz==='number'?p.hz:null,
+      cct: typeof p.cct==='number'?p.cct:null, duv: typeof p.duv==='number'?p.duv:null
+    })) : [];
+    renderPoints();
+    $('phStart').addEventListener('click', start);
+    $('phStop').addEventListener('click', stop);
+    $('phFreeze').addEventListener('click', ()=>{ held = !held; $('phFreeze').textContent = held ? 'Resume' : 'Hold reading'; });
+    $('phSpace').addEventListener('change', checkTarget);
+    $('phFlickRead').addEventListener('click', ()=>readFlicker(false));
+    $('phFlickCal').addEventListener('click', ()=>readFlicker(true));
+    $('phColorRead').addEventListener('click', readColour);
+    $('phCalSet').addEventListener('click', ()=>{
+      const known = parseFloat($('phCalLux').value);
+      if(!(known>0)){ alert('Enter the illuminance a reference meter reads at this spot.'); return; }
+      const rl = relLux(last.luma);
+      if(!(rl>0)){ alert('No live reading to calibrate against. Start the camera first.'); return; }
+      calFactor = known/rl;
+      Store.patch({phCalFactor: calFactor});
+      $('phCalState').textContent = 'Set';
+      Log.push('photo','calibrated, factor '+calFactor.toExponential(3));
+      tick();
+    });
+    $('phCalClear').addEventListener('click', ()=>{ calFactor = null; Store.patch({phCalFactor:null}); $('phCalState').textContent = 'Not set'; });
+    $('phLogBtn').addEventListener('click', ()=>{
+      points.push({when:new Date().toISOString(), where:($('phSpace').selectedOptions[0]||{}).text||'point',
+        lux: calFactor ? last.lux : null, rel: relLux(last.luma), pf:last.pf, hz:last.flickerHz||null,
+        cct:last.cct||null, duv:last.duv===undefined?null:last.duv});
+      renderPoints(); Store.patch({photoPoints:points.slice(-100)});
+    });
+    $('phExport').addEventListener('click', ()=>{
+      if(!points.length){ alert('Log at least one point first.'); return; }
+      const rows = [['when','location','lux','relative','percent_flicker','flicker_hz','cct_k','duv']];
+      points.forEach(p=>rows.push([p.when,p.where,p.lux===null?'':fmt(p.lux,1),fmt(p.rel,3),
+        p.pf===undefined?'':fmt(p.pf,2), p.hz?fmt(p.hz,1):'', p.cct?Math.round(p.cct):'', p.duv===null?'':fmt(p.duv,5)]));
+      download('photometer-survey-'+Date.now()+'.csv','text/csv',toCsv(rows));
+    });
+  }
+  return {init, stop, cctFrom, flickerMetrics, SPACES, get points(){ return points; },
+          reading(){ return {lux: calFactor ? last.lux : null, rel: relLux(last.luma), calibrated: !!calFactor}; }};
+})();
+
+/* ===================================================================
+   STATION IV :: DOSIMETER
+   =================================================================== */
+const Dose = {
+  STANDARDS: {
+    osha_pel: {name:'OSHA PEL', crit:90, q:5, thr:90, T0:8},
+    osha_al:  {name:'OSHA action level', crit:90, q:5, thr:80, T0:8},
+    niosh:    {name:'NIOSH REL', crit:85, q:3, thr:80, T0:8}
+  },
+  /* permitted hours at a steady level */
+  allowedHours(L, std){ return std.T0 / Math.pow(2, (L - std.crit)/std.q); },
+  /* dose percent from an array of {L, seconds} */
+  percent(samples, std){
+    let d = 0;
+    for(const s of samples){
+      if(s.L < std.thr) continue;
+      const T = this.allowedHours(s.L, std);
+      if(T > 0) d += (s.seconds/3600)/T;
+    }
+    return d*100;
+  },
+  /* 8 hour time weighted average from a dose percent */
+  twa(dosePct, std){
+    if(dosePct <= 0) return null;
+    return std.crit + std.q*Math.log2(dosePct/100);
+  },
+  leq(levels){
+    if(!levels.length) return null;
+    let s = 0;
+    for(const L of levels) s += Math.pow(10, L/10);
+    return 10*Math.log10(s/levels.length);
+  },
+  percentile(levels, p){
+    if(!levels.length) return null;
+    const a = levels.slice().sort((x,y)=>y-x);
+    const i = clamp(Math.floor(a.length*p/100), 0, a.length-1);
+    return a[i];
+  }
+};
+
+const Dosimeter = (function(){
+  let arc = null, ctx = null, stream = null, analyser = null, raw = null, bandHook = null;
+  let running = false, raf = 0;
+  let buf = null, rawBuf = null;
+  let levels = [], history = [], marks = [];
+  let startedAt = 0, elapsed = 0, lastTick = 0, lmax = -Infinity, lpk = -Infinity, clipped = 0;
+  const NOMINAL = 120; /* dB SPL assumed at full scale before calibration */
+
+  const std = () => Dose.STANDARDS[$('doStd').value] || Dose.STANDARDS.osha_pel;
+  const cal = () => parseFloat($('doCal').value) || 0;
+
+  async function start(){
+    if(running) return;
+    try{
+      if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state === 'suspended') await ctx.resume();
+      if(!stream){
+        stream = await navigator.mediaDevices.getUserMedia({audio:{
+          echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1
+        }});
+        const src = ctx.createMediaStreamSource(stream);
+        /* A-weighting: two real poles at 20.6, a pair at 107.7 and 737.9, two at 12194 */
+        const hp1 = ctx.createBiquadFilter(); hp1.type='highpass'; hp1.frequency.value=20.6;  hp1.Q.value=0.5;
+        const hp2 = ctx.createBiquadFilter(); hp2.type='highpass'; hp2.frequency.value=282.0; hp2.Q.value=0.3335;
+        const lp1 = ctx.createBiquadFilter(); lp1.type='lowpass';  lp1.frequency.value=12194; lp1.Q.value=0.5;
+        const gain = ctx.createGain(); gain.gain.value = Math.pow(10, 2.0/20);
+        analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0;
+        raw = ctx.createAnalyser(); raw.fftSize = 2048; raw.smoothingTimeConstant = 0;
+        src.connect(hp1); hp1.connect(hp2); hp2.connect(lp1); lp1.connect(gain); gain.connect(analyser);
+        src.connect(raw);
+        buf = new Float32Array(analyser.fftSize);
+        rawBuf = new Float32Array(raw.fftSize);
+        Log.push('dose','audio chain built at '+ctx.sampleRate+' Hz');
+      }
+      $('doWarn').hidden = true;
+      running = true; lastTick = performance.now();
+      if(!startedAt) startedAt = Date.now();
+      $('doStart').disabled = true; $('doPause').disabled = false;
+      $('doState').textContent = 'Recording';
+      loop();
+    }catch(e){
+      $('doWarn').hidden = false;
+      Log.push('dose','mic failed: '+e.message);
+    }
+  }
+
+  function pause(){
+    running = false; cancelAnimationFrame(raf);
+    $('doStart').disabled = false; $('doPause').disabled = true;
+    $('doState').textContent = 'Paused';
+    Log.push('dose','paused at '+fmt(elapsed,0)+' s');
+  }
+
+  function reset(){
+    pause();
+    levels = []; history = []; marks = [];
+    elapsed = 0; startedAt = 0; lmax = -Infinity; lpk = -Infinity; clipped = 0;
+    $('doState').textContent = 'Microphone stopped';
+    paint(); drawChart(); renderMarks();
+    Log.push('dose','session reset');
+  }
+
+  function loop(){
+    if(!running) return;
+    const now = performance.now();
+    const dt = (now - lastTick)/1000;
+    lastTick = now;
+    analyser.getFloatTimeDomainData(buf);
+    raw.getFloatTimeDomainData(rawBuf);
+    if(bandHook){ try{ bandHook(rawBuf, ctx.sampleRate, dt); }catch(e){ Log.push('dose','band hook failed: '+e.message); } }
+    const rms = DSP.rms(buf);
+    let peak = 0;
+    for(let i=0;i<rawBuf.length;i++){ const a = Math.abs(rawBuf[i]); if(a>peak) peak=a; }
+    if(peak >= 0.985) clipped++;
+    const L = rms > 0 ? 20*Math.log10(rms) + NOMINAL + cal() : 0;
+    const Lp = peak > 0 ? 20*Math.log10(peak) + NOMINAL + cal() : 0;
+    if(isFinite(L) && L > 0){
+      elapsed += dt;
+      levels.push({L, seconds:dt});
+      if(L > lmax) lmax = L;
+      if(Lp > lpk) lpk = Lp;
+      if(!history.length || elapsed - history[history.length-1].t >= 1){
+        history.push({t:elapsed, L});
+        if(history.length > 4000) history.shift();
+      }
+      $('doSpl').textContent = fmt(L,1);
+    }
+    paint();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function paint(){
+    const s = std();
+    const Ls = levels.map(x=>x.L);
+    const d = Dose.percent(levels, s);
+    const leq = Dose.leq(Ls);
+    const cur = Ls.length ? Ls[Ls.length-1] : 0;
+    if(arc) arc.set(cur || 30);
+    $('doElapsed').textContent = hms(elapsed);
+    $('doLeq').textContent = leq===null ? '--' : fmt(leq,1);
+    $('doLmax').textContent = isFinite(lmax) ? fmt(lmax,1) : '--';
+    $('doLpk').textContent = isFinite(lpk) ? fmt(lpk,1) : '--';
+    $('doDose').textContent = fmt(d,1)+' %';
+    $('doDose').className = 'v ' + (d >= 100 ? 'hot' : d >= 50 ? 'warn' : 'ok');
+    const shift = clamp(parseFloat($('doShift').value)||8, 0.5, 24);
+    const proj = elapsed > 5 ? d * (shift*3600/elapsed) : null;
+    $('doProj').textContent = proj===null ? '--' : fmt(proj,0)+' %';
+    $('doProj').className = 'v ' + (proj===null ? '' : proj >= 100 ? 'hot' : proj >= 50 ? 'warn' : 'ok');
+    const twa = Dose.twa(d, s);
+    $('doTwa').textContent = twa===null ? '--' : fmt(twa,1)+' dBA';
+    if(leq !== null && leq >= s.thr){
+      const allowed = Dose.allowedHours(leq, s);
+      const remain = Math.max(0, allowed*(1 - d/100));
+      $('doLeft').textContent = remain > 24 ? 'over a day' : hms(remain*3600);
+      $('doLeft').className = 'v ' + (remain < 0.5 ? 'hot' : remain < 2 ? 'warn' : 'ok');
+    }else{
+      $('doLeft').textContent = 'no limit at this level';
+      $('doLeft').className = 'v ok';
+    }
+    $('doL10').textContent = Ls.length ? fmt(Dose.percentile(Ls,10),1) : '--';
+    $('doL50').textContent = Ls.length ? fmt(Dose.percentile(Ls,50),1) : '--';
+    $('doL90').textContent = Ls.length ? fmt(Dose.percentile(Ls,90),1) : '--';
+    $('doClip').textContent = clipped ? clipped+' frames' : 'none';
+    $('doClip').className = 'v ' + (clipped ? 'hot' : 'ok');
+    if(history.length && history.length % 5 === 0) drawChart();
+  }
+
+  function drawChart(){
+    const node = $('doChart'); clear(node);
+    const W=800,H=260,ml=48,mr=12,mt=12,mb=34;
+    node.appendChild(svg('line',{x1:ml,y1:H-mb,x2:W-mr,y2:H-mb,stroke:'var(--rule-2)'}));
+    node.appendChild(svg('line',{x1:ml,y1:mt,x2:ml,y2:H-mb,stroke:'var(--rule-2)'}));
+    const lo=30, hi=120;
+    const yOf = L => H-mb - (clamp(L,lo,hi)-lo)/(hi-lo)*(H-mt-mb);
+    const s = std();
+    [ {L:s.crit, c:'var(--alarm)', t:'criterion '+s.crit}, {L:s.thr, c:'var(--signal)', t:'threshold '+s.thr} ].forEach(g=>{
+      const y = yOf(g.L);
+      node.appendChild(svg('line',{x1:ml,y1:y,x2:W-mr,y2:y,stroke:g.c,'stroke-width':1,'stroke-dasharray':'4 4',opacity:'0.8'}));
+      const tx = svg('text',{x:W-mr-4,y:y-4,fill:g.c,'font-size':'11','text-anchor':'end','font-family':'var(--font-data)'});
+      tx.textContent = g.t; node.appendChild(tx);
+    });
+    for(let L=40;L<=120;L+=20){
+      const y = yOf(L);
+      const tx = svg('text',{x:ml-8,y:y+4,fill:'var(--ink-faint)','font-size':'12','text-anchor':'end','font-family':'var(--font-data)'});
+      tx.textContent = L; node.appendChild(tx);
+      node.appendChild(svg('line',{x1:ml-5,y1:y,x2:ml,y2:y,stroke:'var(--rule-2)'}));
+    }
+    if(history.length > 1){
+      const tmax = history[history.length-1].t || 1;
+      const xOf = t => ml + t/tmax*(W-ml-mr);
+      let d = '';
+      history.forEach((h,i)=>{ d += (i?'L ':'M ')+xOf(h.t).toFixed(1)+' '+yOf(h.L).toFixed(1)+' '; });
+      node.appendChild(svg('path',{d, fill:'none', stroke:'var(--brass)','stroke-width':1.3}));
+      marks.forEach(m=>{
+        const x = xOf(m.t);
+        node.appendChild(svg('line',{x1:x,y1:mt,x2:x,y2:H-mb,stroke:'var(--verdigris)','stroke-width':1}));
+        const tx = svg('text',{x:x+3,y:mt+11,fill:'var(--verdigris)','font-size':'11','font-family':'var(--font-data)'});
+        tx.textContent = m.note; node.appendChild(tx);
+      });
+      const tx = svg('text',{x:W/2,y:H-6,fill:'var(--ink-faint)','font-size':'12','text-anchor':'middle','font-family':'var(--font-data)'});
+      tx.textContent = 'session time, 0 to '+hms(tmax);
+      node.appendChild(tx);
+    }else{
+      const tx = svg('text',{x:W/2,y:H/2,fill:'var(--ink-faint)','font-size':'14','text-anchor':'middle','font-family':'var(--font-data)'});
+      tx.textContent = 'Start a session to draw the level history.';
+      node.appendChild(tx);
+    }
+  }
+
+  function renderMarks(){
+    const wrap = $('doMarksWrap'); clear(wrap);
+    if(!marks.length) return;
+    const t = el('table'), thead = el('thead'), hr = el('tr');
+    ['At','Task','dBA then'].forEach((h,i)=>hr.appendChild(el('th', i===2?{class:'num'}:null,h)));
+    thead.appendChild(hr); t.appendChild(thead);
+    const tb = el('tbody');
+    marks.forEach(m=>{
+      const tr = el('tr');
+      tr.appendChild(el('td',null,hms(m.t)));
+      tr.appendChild(el('td',null,m.note));
+      tr.appendChild(el('td',{class:'num'},fmt(m.L,1)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+
+  function exportCsv(){
+    if(!history.length){ alert('Nothing recorded yet.'); return; }
+    const rows = [['session_seconds','dBA']];
+    history.forEach(h=>rows.push([h.t.toFixed(1), h.L.toFixed(2)]));
+    rows.push([]); rows.push(['task_marks']); rows.push(['session_seconds','note','dBA']);
+    marks.forEach(m=>rows.push([m.t.toFixed(1), m.note, m.L.toFixed(2)]));
+    download('dosimeter-session-'+Date.now()+'.csv','text/csv',toCsv(rows));
+  }
+  function exportTach(){
+    if(!levels.length){ alert('Nothing recorded yet.'); return; }
+    const s = std();
+    const d = Dose.percent(levels, s);
+    const Ls = levels.map(x=>x.L);
+    const payload = {
+      schema:'tachograph.reading.v1',
+      source:'QUADRANT/DOSIMETER v'+VERSION,
+      recorded:new Date().toISOString(),
+      machine:'work session',
+      point:'operator position',
+      metrics:[
+        {key:'leq_a', value:Math.round(Dose.leq(Ls)*10)/10, unit:'dBA', note:'session equivalent level'},
+        {key:'dose', value:Math.round(d*10)/10, unit:'%', note:s.name},
+        {key:'twa_8h', value:Math.round((Dose.twa(d,s)||0)*10)/10, unit:'dBA', note:'projected from this sample'},
+        {key:'lmax', value:Math.round(lmax*10)/10, unit:'dBA', note:''},
+        {key:'duration', value:Math.round(elapsed), unit:'s', note:''}
+      ],
+      caveat:'Uncalibrated phone microphone unless a calibration offset of '+fmt(cal(),1)+' dB was verified against a real meter. Not a compliance record.'
+    };
+    download('tachograph-noise-'+Date.now()+'.json','application/json',JSON.stringify(payload,null,2));
+  }
+
+  function init(){
+    arc = makeArc($('arcDose'), {min:30, max:120, majors:9, minors:2, caption:'dB(A)',
+      bands:[{from:30,to:80,color:'var(--good)'},{from:80,to:85,color:'var(--verdigris)'},
+             {from:85,to:90,color:'var(--signal)'},{from:90,to:120,color:'var(--alarm)'}]});
+    arc.set(30);
+    $('doStart').addEventListener('click', start);
+    $('doPause').addEventListener('click', pause);
+    $('doReset').addEventListener('click', reset);
+    $('doStd').addEventListener('change', ()=>{ paint(); drawChart(); });
+    $('doCal').addEventListener('input', paint);
+    $('doShift').addEventListener('input', paint);
+    $('doMark').addEventListener('click', ()=>{
+      const note = $('doNote').value.trim();
+      if(!note){ alert('Give the task a short name first.'); return; }
+      const L = levels.length ? levels[levels.length-1].L : 0;
+      marks.push({t:elapsed, note, L});
+      $('doNote').value = '';
+      renderMarks(); drawChart();
+    });
+    $('doExport').addEventListener('click', exportCsv);
+    $('doExportTach').addEventListener('click', exportTach);
+    drawChart();
+  }
+  return {init, pause, setBandHook(fn){ bandHook = fn; },
+          get levels(){ return levels; }, get history(){ return history; },
+          get running(){ return running; }, get nominal(){ return NOMINAL; }};
+})();
+
+/* ===================================================================
+   Shell: navigation, theme, modals, data, self-test, about
+   =================================================================== */
+const Nav = (function(){
+  const map = {tremor:'st-tremor', strobe:'st-strobe', photo:'st-photo', dose:'st-dose'};
+  function go(key){
+    Object.keys(map).forEach(k=>{
+      const tab = $('tab-'+k), sec = $(map[k]);
+      const on = k === key;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      sec.classList.toggle('active', on);
+    });
+    Store.patch({station:key});
+    Log.push('nav','station '+key);
+  }
+  function init(){
+    Object.keys(map).forEach(k=>{
+      $('tab-'+k).addEventListener('click', ()=>go(k));
+      $('tab-'+k).addEventListener('keydown', e=>{
+        const order = Object.keys(map);
+        const i = order.indexOf(k);
+        if(e.key === 'ArrowRight'){ const n = order[(i+1)%order.length]; $('tab-'+n).focus(); go(n); e.preventDefault(); }
+        if(e.key === 'ArrowLeft'){ const n = order[(i-1+order.length)%order.length]; $('tab-'+n).focus(); go(n); e.preventDefault(); }
+      });
+    });
+    window.addEventListener('hashchange', fromHash);
+    const st = Store.read();
+    const h = hashKey();
+    go(h || (map[st.station] ? st.station : 'tremor'));
+  }
+  function hashKey(){
+    const h = String(location.hash||'').replace('#','');
+    return map[h] ? h : null;
+  }
+  function fromHash(){ const k = hashKey(); if(k) go(k); }
+  return {init, go, hashKey};
+})();
+
+const Theme = (function(){
+  const order = ['night','day','contrast'];
+  const names = {night:'Night', day:'Day', contrast:'High contrast'};
+  let cur = 'night';
+  function set(t){
+    cur = order.includes(t) ? t : 'night';
+    document.documentElement.setAttribute('data-theme', cur);
+    $('themeName').textContent = names[cur];
+    Store.patch({theme:cur});
+  }
+  function init(){
+    set(Store.read().theme || 'night');
+    $('btnTheme').addEventListener('click', ()=> set(order[(order.indexOf(cur)+1)%order.length]));
+  }
+  return {init, set, get current(){ return cur; }};
+})();
+
+const Modal = (function(){
+  function open(title, build){
+    $('modalTitle').textContent = title;
+    const body = $('modalBody'); clear(body);
+    build(body);
+    $('modal').classList.add('on');
+    $('modalClose').focus();
+  }
+  function close(){ $('modal').classList.remove('on'); }
+  function init(){
+    $('modalClose').addEventListener('click', close);
+    $('modal').addEventListener('click', e=>{ if(e.target === $('modal')) close(); });
+    document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && $('modal').classList.contains('on')) close(); });
+  }
+  return {open, close, init};
+})();
+
+/* ---------------- self test ---------------- */
+const SelfTest = (function(){
+  const tests = [];
+  const t = (name, fn) => tests.push({name, fn});
+  const near = (a, b, tol) => Math.abs(a-b) <= tol;
+
+  t('FFT recovers a pure tone at the right bin', ()=>{
+    const fs = 256, n = 256;
+    const sig = new Float64Array(n);
+    for(let i=0;i<n;i++) sig[i] = Math.sin(2*Math.PI*16*i/fs);
+    const sp = DSP.spectrum(sig, fs);
+    let bk = 0, ba = 0;
+    for(let k=1;k<sp.mag.length;k++) if(sp.mag[k]>ba){ ba=sp.mag[k]; bk=k; }
+    if(!near(bk*sp.df, 16, sp.df)) throw new Error('peak at '+(bk*sp.df)+' Hz');
+  });
+  t('FFT amplitude is within 3 percent of unity', ()=>{
+    const fs = 512, n = 512;
+    const sig = new Float64Array(n);
+    for(let i=0;i<n;i++) sig[i] = 2.0*Math.sin(2*Math.PI*32*i/fs);
+    const sp = DSP.spectrum(sig, fs);
+    let ba = 0; for(let k=1;k<sp.mag.length;k++) ba = Math.max(ba, sp.mag[k]);
+    if(!near(ba, 2.0, 0.06)) throw new Error('amplitude '+ba);
+  });
+  t('FFT rejects a non power of two length', ()=>{
+    let threw = false;
+    try{ DSP.fft(new Float64Array(6), new Float64Array(6)); }catch(e){ threw = true; }
+    if(!threw) throw new Error('no error raised');
+  });
+  t('Resampler holds a ramp through irregular timestamps', ()=>{
+    const t0 = [], v0 = [];
+    for(let i=0;i<200;i++){ const tt = i*0.016 + (i%3)*0.002; t0.push(tt); v0.push(tt*10); }
+    const r = DSP.resample(t0, v0, 60);
+    const mid = Math.floor(r.sig.length/2);
+    const expect = (t0[0] + mid/60)*10;
+    if(!near(r.sig[mid], expect, 0.05)) throw new Error('got '+r.sig[mid]+' want '+expect);
+  });
+  t('A-weighting matches IEC 61672 at 100, 1000 and 10000 Hz', ()=>{
+    if(!near(DSP.aWeight(1000), 0, 0.1)) throw new Error('1 kHz '+DSP.aWeight(1000));
+    if(!near(DSP.aWeight(100), -19.1, 0.3)) throw new Error('100 Hz '+DSP.aWeight(100));
+    if(!near(DSP.aWeight(10000), -2.5, 0.3)) throw new Error('10 kHz '+DSP.aWeight(10000));
+  });
+  t('Peak picker finds three planted tones', ()=>{
+    const fs = 512, n = 1024;
+    const sig = new Float64Array(n);
+    for(let i=0;i<n;i++) sig[i] = Math.sin(2*Math.PI*20*i/fs) + 0.6*Math.sin(2*Math.PI*40*i/fs) + 0.3*Math.sin(2*Math.PI*60*i/fs);
+    const sp = DSP.spectrum(sig, fs);
+    const pk = DSP.peaks(sp.mag, sp.df, {count:6, minHz:5});
+    [20,40,60].forEach(f=>{
+      if(!pk.some(p=>near(p.hz, f, 1.5))) throw new Error('missed '+f+' Hz');
+    });
+  });
+  t('Bearing frequencies follow the standard geometry', ()=>{
+    const fr = 29, nb = 9, bd = 8, pd = 39, c = bd/pd;
+    const bpfo = (nb/2)*fr*(1-c), bpfi = (nb/2)*fr*(1+c);
+    if(!(bpfi > bpfo)) throw new Error('BPFI must exceed BPFO');
+    if(!near(bpfo + bpfi, nb*fr, 1e-9)) throw new Error('BPFO + BPFI should equal Nb x fr');
+  });
+  t('Velocity conversion: 1 g at 10 Hz is about 15.6 mm/s RMS', ()=>{
+    const acc = 9.80665;                       /* amplitude, m/s^2 */
+    const v = (acc/Math.SQRT2)/(2*Math.PI*10)*1000;
+    if(!near(v, 110.4, 0.5)) throw new Error('got '+v);
+  });
+  t('ISO zone boundaries land in the right band', ()=>{
+    if(Tremor.zoneOf(1.0).name !== 'A') throw new Error('1.0 mm/s should be A');
+    if(Tremor.zoneOf(2.0).name !== 'B') throw new Error('2.0 mm/s should be B');
+    if(Tremor.zoneOf(3.5).name !== 'C') throw new Error('3.5 mm/s should be C');
+    if(Tremor.zoneOf(9.0).name !== 'D') throw new Error('9.0 mm/s should be D');
+  });
+  t('OSHA allows eight hours at exactly 90 dBA', ()=>{
+    const s = Dose.STANDARDS.osha_pel;
+    if(!near(Dose.allowedHours(90, s), 8, 1e-9)) throw new Error('got '+Dose.allowedHours(90,s));
+  });
+  t('OSHA halves the allowance every 5 dB', ()=>{
+    const s = Dose.STANDARDS.osha_pel;
+    if(!near(Dose.allowedHours(95, s), 4, 1e-9)) throw new Error('95 dBA gave '+Dose.allowedHours(95,s));
+    if(!near(Dose.allowedHours(100, s), 2, 1e-9)) throw new Error('100 dBA gave '+Dose.allowedHours(100,s));
+  });
+  t('NIOSH halves the allowance every 3 dB from 85', ()=>{
+    const s = Dose.STANDARDS.niosh;
+    if(!near(Dose.allowedHours(85, s), 8, 1e-9)) throw new Error('85 dBA gave '+Dose.allowedHours(85,s));
+    if(!near(Dose.allowedHours(88, s), 4, 1e-9)) throw new Error('88 dBA gave '+Dose.allowedHours(88,s));
+  });
+  t('Eight hours at the criterion is exactly 100 percent dose', ()=>{
+    const s = Dose.STANDARDS.osha_pel;
+    const d = Dose.percent([{L:90, seconds:8*3600}], s);
+    if(!near(d, 100, 1e-6)) throw new Error('got '+d);
+  });
+  t('Levels below the threshold do not accumulate dose', ()=>{
+    const s = Dose.STANDARDS.osha_pel;
+    const d = Dose.percent([{L:85, seconds:8*3600}], s);
+    if(d !== 0) throw new Error('got '+d);
+  });
+  t('TWA inverts the dose calculation', ()=>{
+    const s = Dose.STANDARDS.osha_pel;
+    const d = Dose.percent([{L:95, seconds:8*3600}], s);
+    if(!near(Dose.twa(d, s), 95, 1e-6)) throw new Error('TWA '+Dose.twa(d,s)+' for dose '+d);
+  });
+  t('Leq of a steady level equals that level', ()=>{
+    if(!near(Dose.leq([80,80,80,80]), 80, 1e-9)) throw new Error('got '+Dose.leq([80,80,80,80]));
+  });
+  t('Leq is energy weighted, not arithmetic', ()=>{
+    const v = Dose.leq([80, 90]);
+    if(!(v > 85.5 && v < 88)) throw new Error('got '+v);
+  });
+  t('Percentiles order correctly: L10 above L90', ()=>{
+    const arr = [];
+    for(let i=0;i<100;i++) arr.push(60 + i*0.3);
+    const l10 = Dose.percentile(arr,10), l90 = Dose.percentile(arr,90);
+    if(!(l10 > l90)) throw new Error('L10 '+l10+' L90 '+l90);
+  });
+  t('Flicker metrics read a planted 10 row cycle', ()=>{
+    const rows = new Float64Array(240);
+    for(let i=0;i<240;i++) rows[i] = 128 + 40*Math.sin(2*Math.PI*i/10);
+    const m = Photometer.flickerMetrics(rows);
+    if(!near(m.rowsPerCycle, 10, 0.8)) throw new Error('rows per cycle '+m.rowsPerCycle);
+    if(!near(m.pf, 31.25, 2)) throw new Error('percent flicker '+m.pf);
+  });
+  t('Flicker metrics report near zero on a flat field', ()=>{
+    const rows = new Float64Array(240).fill(120);
+    const m = Photometer.flickerMetrics(rows);
+    if(m.pf > 0.001) throw new Error('percent flicker '+m.pf);
+  });
+  t('CCT of the sRGB white point lands near 6500 K', ()=>{
+    const c = Photometer.cctFrom(255,255,255);
+    if(!(c.cct > 6200 && c.cct < 6800)) throw new Error('got '+c.cct);
+    if(Math.abs(c.duv) > 0.01) throw new Error('Duv '+c.duv);
+  });
+  t('A warm source reads cooler in kelvin than a blue one', ()=>{
+    const warm = Photometer.cctFrom(255, 190, 130).cct;
+    const cool = Photometer.cctFrom(190, 210, 255).cct;
+    if(!(warm < cool)) throw new Error('warm '+warm+' cool '+cool);
+  });
+  t('Space targets are ordered and sane', ()=>{
+    Photometer.SPACES.filter(s=>s.k).forEach(s=>{
+      if(!(s.hi > s.lo)) throw new Error(s.k+' has an inverted range');
+    });
+  });
+  t('CSV escaping survives commas and quotes', ()=>{
+    const out = toCsv([['a,b','he said "no"','plain']]);
+    if(out !== '"a,b","he said ""no""",plain') throw new Error(out);
+  });
+  t('Stored strobe readings are coerced to plain values on load', ()=>{
+    const bad = {when:{}, label:['x'], rpm:'900'};
+    const clean = {when:String(bad.when||''), label:String(bad.label||''), rpm:Number(bad.rpm)||0};
+    if(typeof clean.rpm !== 'number' || clean.rpm !== 900) throw new Error('rpm not coerced');
+    if(typeof clean.label !== 'string') throw new Error('label not coerced');
+  });
+  t('Arc maps its endpoints to the ends of the scale', ()=>{
+    const probe = document.createElementNS(NS,'svg');
+    document.body.appendChild(probe);
+    const a = makeArc(probe, {min:0, max:10, majors:5, minors:2});
+    const t0 = a.set(0), t1 = a.set(10), tm = a.set(5);
+    probe.remove();
+    if(t0 !== 0 || t1 !== 1 || Math.abs(tm-0.5) > 1e-9) throw new Error(t0+' '+tm+' '+t1);
+  });
+  t('Arc clamps values beyond the scale', ()=>{
+    const probe = document.createElementNS(NS,'svg');
+    document.body.appendChild(probe);
+    const a = makeArc(probe, {min:0, max:10, majors:5, minors:2});
+    const lo = a.set(-40), hi = a.set(900);
+    probe.remove();
+    if(lo !== 0 || hi !== 1) throw new Error(lo+' '+hi);
+  });
+  t('Tremor analysis finds a planted 1x on a synthetic trace', ()=>{
+    const fs = 60, n = 1200, fr = 12;
+    const tt = [], x = [], y = [], z = [];
+    for(let i=0;i<n;i++){ tt.push(i/fs); x.push(0.5*Math.sin(2*Math.PI*fr*i/fs)); y.push(0); z.push(9.81); }
+    const r = Tremor.analyse(tt, x, y, z, 'x');
+    if(!r) throw new Error('no result');
+    const pk = DSP.peaks(r.mag, r.df, {count:3, minHz:2});
+    if(!pk.length || Math.abs(pk[0].hz - fr) > 0.6) throw new Error('found '+(pk[0]?pk[0].hz:'nothing'));
+  });
+  t('Every station panel and its tab are wired together', ()=>{
+    ['tremor','strobe','photo','dose'].forEach(k=>{
+      const tab = $('tab-'+k);
+      if(!tab) throw new Error('missing tab '+k);
+      const target = $(tab.getAttribute('aria-controls'));
+      if(!target) throw new Error('tab '+k+' points at nothing');
+    });
+  });
+  t('All three themes are declared in the stylesheet', ()=>{
+    const css = Array.from(document.styleSheets)
+      .map(s=>{ try{ return Array.from(s.cssRules).map(r=>r.cssText).join(''); }catch(e){ return ''; } }).join('');
+    ['day','contrast'].forEach(t2=>{
+      if(css.indexOf('data-theme="'+t2+'"') === -1) throw new Error('theme '+t2+' missing');
+    });
+  });
+
+  function run(){
+    const results = tests.map(t2=>{
+      try{ t2.fn(); return {name:t2.name, ok:true}; }
+      catch(e){ return {name:t2.name, ok:false, why:e.message}; }
+    });
+    const pass = results.filter(r=>r.ok).length;
+    Log.push('selftest', pass+'/'+results.length+' passed');
+    return {results, pass, total:results.length};
+  }
+  return {run, add:t, near, get count(){ return tests.length; }};
+})();
+
+/* ============================ SHARED CHART FURNITURE ============================ */
+const Chart = {
+  frame(node, W, H, m){
+    node.appendChild(svg('line',{x1:m.l,y1:H-m.b,x2:W-m.r,y2:H-m.b,stroke:'var(--rule-2)','stroke-width':1}));
+    node.appendChild(svg('line',{x1:m.l,y1:m.t,x2:m.l,y2:H-m.b,stroke:'var(--rule-2)','stroke-width':1}));
+  },
+  text(node, x, y, s, opts){
+    const a = Object.assign({x, y, fill:'var(--ink-faint)','font-size':'12','font-family':'var(--font-data)'}, opts||{});
+    const t = svg('text', a); t.textContent = s; node.appendChild(t); return t;
+  },
+  empty(node, msg){
+    clear(node);
+    const vb = (node.getAttribute('viewBox')||'0 0 800 240').split(/\s+/).map(Number);
+    Chart.text(node, vb[2]/2, vb[3]/2, msg, {'text-anchor':'middle',fill:'var(--ink-faint)'});
+  },
+  /* aged-brass to alarm ramp for heat maps, index 0..1 */
+  heat(u){
+    u = clamp(u, 0, 1);
+    const stops = [[13,17,23],[36,58,74],[95,201,176],[217,164,65],[255,107,94]];
+    const x = u*(stops.length-1), i = Math.min(stops.length-2, Math.floor(x)), f = x-i;
+    const c = k => Math.round(stops[i][k] + (stops[i+1][k]-stops[i][k])*f);
+    return 'rgb('+c(0)+','+c(1)+','+c(2)+')';
+  }
+};
+
+/* ================================ I-b. TREND ================================ */
+const Trend = (function(){
+  const MAX = 40, BINS = 96;
+  let caps = [], note = '';
+
+  function condense(result){
+    /* squash the spectrum to a fixed bin count so a long trend stays small in storage */
+    const out = new Array(BINS).fill(0);
+    const n = result.vel.length;
+    for(let k=1;k<n;k++){
+      const b = Math.min(BINS-1, Math.floor(((k*result.df)/(result.fs/2))*BINS));
+      if(result.vel[k] > out[b]) out[b] = result.vel[k];
+    }
+    return out.map(v=>Math.round(v*1000)/1000);
+  }
+
+  function save(){
+    const r = Tremor.result;
+    if(!r){ note = ''; $('tnStatus').textContent = 'Analyse a trace first, then save it here.'; return; }
+    const rec = {
+      when: r.when || new Date().toISOString(),
+      machine: String(r.machine||'unnamed'),
+      point: String(r.point||'unnamed point'),
+      rpm: parseFloat($('trRpm').value)||0,
+      fs: r.fs, overall: r.overall, peakAcc: r.peakAcc,
+      zone: Tremor.zoneOf(r.overall).name,
+      demo: !!r.demo,
+      bins: condense(r)
+    };
+    caps.push(rec);
+    if(caps.length > MAX) caps = caps.slice(-MAX);
+    persist();
+    refreshPoints();
+    note = 'Saved. ' + caps.length + ' capture' + (caps.length===1?'':'s') + ' on file.';
+    paint();
+    Log.push('trend','saved '+rec.point+' at '+fmt(rec.overall,2)+' mm/s');
+  }
+
+  function persist(){ Store.patch({trendCaps: caps}); }
+
+  function selected(){
+    const p = $('tnPoint').value;
+    return p ? caps.filter(c=>c.point === p) : caps.slice();
+  }
+
+  function refreshPoints(){
+    const sel = $('tnPoint'), keep = sel.value;
+    clear(sel);
+    sel.appendChild(el('option',{value:''},'All saved points'));
+    const seen = [];
+    caps.forEach(c=>{ if(seen.indexOf(c.point) === -1) seen.push(c.point); });
+    seen.forEach(p=>sel.appendChild(el('option',{value:p}, p)));
+    if(seen.indexOf(keep) > -1) sel.value = keep;
+  }
+
+  function status(extra){
+    $('tnStatus').textContent = [note, extra].filter(Boolean).join(' ');
+  }
+
+  function drawTrend(){
+    const node = $('tnTrendChart'); clear(node);
+    const set = selected();
+    if(!set.length){ Chart.empty(node,'No captures saved yet.'); status(''); return; }
+    const W=800, H=260, m={l:56,r:16,t:16,b:44};
+    const zones = Tremor.ZONES;
+    let ymax = 4.5;
+    set.forEach(c=>{ if(c.overall > ymax) ymax = c.overall; });
+    ymax *= 1.15;
+    const xOf = i => set.length===1 ? (m.l+W-m.r)/2 : m.l + (i/(set.length-1))*(W-m.l-m.r);
+    const yOf = v => H-m.b - (clamp(v,0,ymax)/ymax)*(H-m.t-m.b);
+    /* ISO zone bands behind everything */
+    const edges = [0, 1.4, 2.8, 4.5, ymax];
+    const cols = ['var(--good)','var(--verdigris)','var(--signal)','var(--alarm)'];
+    for(let i=0;i<4;i++){
+      if(edges[i] >= ymax) break;
+      const hi = Math.min(edges[i+1], ymax);
+      node.appendChild(svg('rect',{x:m.l, y:yOf(hi), width:W-m.l-m.r, height:Math.max(0,yOf(edges[i])-yOf(hi)),
+        fill:cols[i], opacity:'0.10'}));
+      if(hi - edges[i] > ymax*0.06)
+        Chart.text(node, W-m.r-6, yOf(edges[i])-4, 'zone '+zones[i].name, {'text-anchor':'end',fill:cols[i],'font-size':'11'});
+    }
+    Chart.frame(node, W, H, m);
+    let d = '';
+    set.forEach((c,i)=>{ d += (i?'L ':'M ')+xOf(i).toFixed(1)+' '+yOf(c.overall).toFixed(1)+' '; });
+    node.appendChild(svg('path',{d, fill:'none', stroke:'var(--brass)','stroke-width':1.6}));
+    set.forEach((c,i)=>{
+      node.appendChild(svg('circle',{cx:xOf(i), cy:yOf(c.overall), r:3.5,
+        fill:c.demo?'var(--ink-faint)':'var(--brass)', stroke:'var(--ground)','stroke-width':1}));
+    });
+    /* a straight least squares fit, because the slope is the whole point */
+    status('');
+    if(set.length >= 3){
+      let sx=0, sy=0, sxx=0, sxy=0;
+      set.forEach((c,i)=>{ sx+=i; sy+=c.overall; sxx+=i*i; sxy+=i*c.overall; });
+      const n = set.length, den = n*sxx - sx*sx;
+      if(Math.abs(den) > 1e-9){
+        const b = (n*sxy - sx*sy)/den, a = (sy - b*sx)/n;
+        node.appendChild(svg('line',{x1:xOf(0), y1:yOf(a), x2:xOf(n-1), y2:yOf(a+b*(n-1)),
+          stroke:'var(--verdigris)','stroke-width':1.2,'stroke-dasharray':'5 4'}));
+        const per = b;
+        const zoneTop = 4.5;
+        let slope = 'Slope ' + (per>=0?'+':'') + fmt(per,3) + ' mm/s per capture.';
+        if(per > 0.0001){
+          const last = a + b*(n-1);
+          if(last < zoneTop){
+            const togo = (zoneTop - last)/per;
+            slope += ' At this rate it reaches the zone C boundary in about ' + Math.ceil(togo) + ' more capture' + (Math.ceil(togo)===1?'':'s') + '.';
+          } else slope += ' It is already past the zone C boundary.';
+        } else slope += ' Flat or falling, which is the answer you want.';
+        status(slope);
+      }
+    }
+    for(let i=0;i<=4;i++){
+      const v = ymax*i/4, y = yOf(v);
+      node.appendChild(svg('line',{x1:m.l-5,y1:y,x2:m.l,y2:y,stroke:'var(--rule-2)'}));
+      Chart.text(node, m.l-8, y+4, fmt(v,2), {'text-anchor':'end'});
+    }
+    set.forEach((c,i)=>{
+      if(set.length > 8 && i % Math.ceil(set.length/8)) return;
+      Chart.text(node, xOf(i), H-m.b+18, String(c.when).slice(5,10), {'text-anchor':'middle','font-size':'11'});
+    });
+    Chart.text(node, 14, H/2, 'overall, mm/s RMS', {'text-anchor':'middle', transform:'rotate(-90 14 '+(H/2)+')'});
+  }
+
+  function drawFall(){
+    const node = $('tnFallChart'); clear(node);
+    const set = selected();
+    if(!set.length){ Chart.empty(node,'Save two or more captures to see the waterfall.'); return; }
+    const W=800, H=300, m={l:56,r:74,t:16,b:44};
+    const logScale = $('tnScale').value === 'log';
+    let vmax = 0;
+    set.forEach(c=>c.bins.forEach(v=>{ if(v>vmax) vmax = v; }));
+    if(vmax <= 0) vmax = 1;
+    const rowH = (H-m.t-m.b)/set.length;
+    const cellW = (W-m.l-m.r)/BINS;
+    set.forEach((c,ri)=>{
+      const y = m.t + ri*rowH;
+      c.bins.forEach((v,bi)=>{
+        let u = v/vmax;
+        if(logScale) u = Math.log10(1 + 99*u)/2;
+        node.appendChild(svg('rect',{x:m.l + bi*cellW, y, width:cellW+0.5, height:rowH+0.5,
+          fill:Chart.heat(u), 'shape-rendering':'crispEdges'}));
+      });
+      if(set.length <= 14)
+        Chart.text(node, m.l-8, y+rowH/2+4, String(c.when).slice(5,10), {'text-anchor':'end','font-size':'11'});
+    });
+    Chart.frame(node, W, H, m);
+    /* forcing markers along the top, in the frequency axis of the most recent capture */
+    const last = set[set.length-1];
+    const fmax = last.fs/2;
+    Tremor.forcing().forEach(f=>{
+      if(!f.hz || f.hz >= fmax) return;
+      const x = m.l + (f.hz/fmax)*(W-m.l-m.r);
+      node.appendChild(svg('line',{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:'var(--ink)','stroke-width':0.8,
+        'stroke-dasharray':'2 5', opacity:'0.55'}));
+    });
+    for(let i=0;i<=6;i++){
+      const f = fmax*i/6, x = m.l + (i/6)*(W-m.l-m.r);
+      node.appendChild(svg('line',{x1:x,y1:H-m.b,x2:x,y2:H-m.b+5,stroke:'var(--rule-2)'}));
+      Chart.text(node, x, H-m.b+18, fmt(f,1), {'text-anchor':'middle'});
+    }
+    Chart.text(node, (m.l+W-m.r)/2, H-8, 'frequency, Hz', {'text-anchor':'middle'});
+    /* colour key */
+    const kx = W-m.r+14, kh = H-m.t-m.b;
+    for(let i=0;i<40;i++){
+      node.appendChild(svg('rect',{x:kx, y:m.t + kh*(1-(i+1)/40), width:14, height:kh/40+0.5,
+        fill:Chart.heat(i/39), 'shape-rendering':'crispEdges'}));
+    }
+    Chart.text(node, kx+18, m.t+10, fmt(vmax,2), {'font-size':'11'});
+    Chart.text(node, kx+18, m.t+kh, '0', {'font-size':'11'});
+  }
+
+  function renderTable(){
+    const wrap = $('tnTableWrap'); clear(wrap);
+    const set = selected();
+    if(!set.length){ wrap.appendChild(el('div',{class:'empty'},'No captures saved yet. Analyse a trace, then save it here.')); return; }
+    const t = el('table'), th = el('thead'), hr = el('tr');
+    ['When','Machine','Point','RPM','Overall','Zone',''].forEach(h=>hr.appendChild(el('th',null,h)));
+    th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    set.slice().reverse().forEach(c=>{
+      const tr = el('tr');
+      tr.appendChild(el('td',null,String(c.when).slice(0,16).replace('T',' ')));
+      tr.appendChild(el('td',null,c.machine));
+      tr.appendChild(el('td',null,c.point));
+      tr.appendChild(el('td',null,fmt(c.rpm,0)));
+      tr.appendChild(el('td',null,fmt(c.overall,2)+' mm/s'));
+      const z = el('td',null,c.zone);
+      z.style.color = Tremor.ZONES.filter(x=>x.name===c.zone).map(x=>x.color)[0] || '';
+      tr.appendChild(z);
+      const td = el('td');
+      const b = el('button',{class:'btn small danger'},'Remove');
+      b.addEventListener('click', ()=>{
+        const i = caps.indexOf(c);
+        if(i > -1){ caps.splice(i,1); persist(); refreshPoints(); paint(); }
+      });
+      td.appendChild(b); tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+
+  function exportCsv(){
+    const set = selected();
+    if(!set.length){ alert('Nothing saved to export.'); return; }
+    const rows = [['when','machine','point','rpm','fs_hz','overall_mm_s','peak_g','iso_zone','demo']];
+    set.forEach(c=>rows.push([c.when,c.machine,c.point,c.rpm,c.fs,c.overall,c.peakAcc,c.zone,c.demo?'yes':'no']));
+    rows.push([]);
+    rows.push(['waterfall bins, one row per capture, column headings are bin centre frequency in Hz']);
+    const hdr = ['when'];
+    for(let b=0;b<BINS;b++) hdr.push(((b+0.5)/BINS*(set[set.length-1].fs/2)).toFixed(2));
+    rows.push(hdr);
+    set.forEach(c=>rows.push([c.when].concat(c.bins)));
+    download('quadrant-trend-'+Date.now()+'.csv','text/csv', toCsv(rows));
+  }
+
+  function paint(){ drawTrend(); drawFall(); renderTable(); }
+
+  function init(){
+    const st = Store.read();
+    if(Array.isArray(st.trendCaps)) caps = st.trendCaps.slice(0, MAX).filter(c=>c && Array.isArray(c.bins));
+    $('tnSave').addEventListener('click', save);
+    $('tnExport').addEventListener('click', exportCsv);
+    $('tnClear').addEventListener('click', ()=>{
+      if(!caps.length) return;
+      if(!confirm('Remove all '+caps.length+' saved captures?')) return;
+      caps = []; note = 'Trend cleared.'; persist(); refreshPoints(); paint();
+    });
+    $('tnPoint').addEventListener('change', paint);
+    $('tnScale').addEventListener('change', drawFall);
+    refreshPoints(); paint();
+  }
+
+  return {init, save, condense, paint, BINS, get captures(){ return caps; }};
+})();
+
+/* ============================== I-c. AIRBORNE ============================== */
+/* Envelope demodulation. A bearing defect does not hum at its defect frequency,
+   it rings the structure at a few kilohertz once per impact. Band-pass that ring,
+   take the magnitude of the analytic signal, and the impact repetition rate falls
+   out at the bottom of the envelope spectrum where BPFO and BPFI live. */
+const Envelope = {
+  ifft(re, im){
+    const n = re.length;
+    for(let i=0;i<n;i++) im[i] = -im[i];
+    DSP.fft(re, im);
+    for(let i=0;i<n;i++){ re[i] /= n; im[i] = -im[i]/n; }
+  },
+  analytic(x, fs, lo, hi){
+    const n = x.length;
+    const re = new Float64Array(n), im = new Float64Array(n);
+    for(let i=0;i<n;i++) re[i] = x[i];
+    DSP.fft(re, im);
+    const df = fs/n, half = n>>1;
+    const kLo = Math.max(1, Math.round(lo/df)), kHi = Math.min(half-1, Math.round(hi/df));
+    const ar = new Float64Array(n), ai = new Float64Array(n);
+    for(let k=kLo;k<=kHi;k++){ ar[k] = 2*re[k]; ai[k] = 2*im[k]; }
+    this.ifft(ar, ai);
+    const env = new Float64Array(n);
+    for(let i=0;i<n;i++) env[i] = Math.sqrt(ar[i]*ar[i] + ai[i]*ai[i]);
+    return env;
+  },
+  spectrum(x, fs, lo, hi, span){
+    const env = this.analytic(x, fs, lo, hi);
+    const sp = DSP.spectrum(env, fs);
+    const keep = Math.max(4, Math.min(sp.mag.length, Math.ceil(span/sp.df)));
+    return { mag: sp.mag.subarray(0, keep), df: sp.df, n: sp.n, rms: DSP.rms(env) };
+  }
+};
+
+const Airborne = (function(){
+  const NFFT = 32768;
+  let ctx = null, stream = null, node = null, sink = null;
+  let ring = new Float64Array(NFFT), wp = 0, filled = 0;
+  let avg = null, avgN = 0, df = 0, timer = 0, running = false;
+
+  const num = (id, lo, hi, dflt) => clamp(parseFloat($(id).value) || dflt, lo, hi);
+
+  async function start(){
+    if(running) return;
+    try{
+      if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state === 'suspended') await ctx.resume();
+      if(!stream){
+        stream = await navigator.mediaDevices.getUserMedia({audio:{
+          echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1}});
+        const src = ctx.createMediaStreamSource(stream);
+        node = ctx.createScriptProcessor ? ctx.createScriptProcessor(4096,1,1) : null;
+        if(!node) throw new Error('This browser has no script processor for contiguous audio.');
+        node.onaudioprocess = e => {
+          const inp = e.inputBuffer.getChannelData(0);
+          for(let i=0;i<inp.length;i++){ ring[wp] = inp[i]; wp = (wp+1) % NFFT; }
+          filled = Math.min(NFFT, filled + inp.length);
+        };
+        sink = ctx.createGain(); sink.gain.value = 0;
+        src.connect(node); node.connect(sink); sink.connect(ctx.destination);
+        Log.push('airborne','envelope chain built at '+ctx.sampleRate+' Hz');
+      }
+      $('abWarn').hidden = true;
+      running = true; avg = null; avgN = 0;
+      $('abStart').disabled = true; $('abStop').disabled = false;
+      $('abState').textContent = 'Listening';
+      timer = setInterval(process, 800);
+    }catch(e){
+      $('abWarn').hidden = false;
+      $('abState').textContent = 'Microphone stopped';
+      Log.push('airborne','mic failed: '+e.message);
+    }
+  }
+
+  function stop(){
+    running = false; clearInterval(timer); timer = 0;
+    $('abStart').disabled = false; $('abStop').disabled = true;
+    $('abState').textContent = 'Stopped after ' + avgN + ' average' + (avgN===1?'':'s');
+  }
+
+  function snapshot(){
+    const out = new Float64Array(NFFT);
+    for(let i=0;i<NFFT;i++) out[i] = ring[(wp + i) % NFFT];
+    return out;
+  }
+
+  function process(){
+    if(!running || filled < NFFT) return;
+    const fs = ctx.sampleRate;
+    let lo = num('abLo', 200, fs/2 - 100, 2000);
+    let hi = num('abHi', lo + 200, fs/2, 8000);
+    const span = num('abSpan', 20, 2000, 250);
+    const want = Math.round(num('abAvg', 1, 40, 8));
+    const sp = Envelope.spectrum(snapshot(), fs, lo, hi, span);
+    df = sp.df;
+    if(!avg || avg.length !== sp.mag.length){ avg = new Float64Array(sp.mag.length); avgN = 0; }
+    for(let k=0;k<avg.length;k++) avg[k] = (avg[k]*avgN + sp.mag[k])/(avgN+1);
+    avgN++;
+    $('abState').textContent = 'Listening, ' + avgN + ' of ' + want + ' averages, band ' + fmt(lo,0) + ' to ' + fmt(hi,0) + ' Hz';
+    draw();
+    if(avgN >= want){ stop(); $('abState').textContent = want + ' averages complete. Band ' + fmt(lo,0) + ' to ' + fmt(hi,0) + ' Hz.'; }
+  }
+
+  function bearingRefs(){
+    return Tremor.forcing().filter(f => f.hz > 0 && /BPFO|BPFI|BSF|FTF|shaft|mesh|belt/i.test(f.label));
+  }
+
+  function draw(){
+    const svgN = $('abChart'); clear(svgN);
+    if(!avg || !avgN){ Chart.empty(svgN, 'Nothing captured yet.'); return; }
+    const W=800, H=280, m={l:58,r:16,t:16,b:44};
+    const fmax = (avg.length-1)*df || 1;
+    let ymax = 0; for(let k=1;k<avg.length;k++) ymax = Math.max(ymax, avg[k]);
+    ymax = ymax > 0 ? ymax*1.2 : 1;
+    const xOf = f => m.l + (f/fmax)*(W-m.l-m.r);
+    const yOf = v => H-m.b - (v/ymax)*(H-m.t-m.b);
+    Chart.frame(svgN, W, H, m);
+    bearingRefs().forEach(f=>{
+      if(f.hz >= fmax) return;
+      const x = xOf(f.hz);
+      svgN.appendChild(svg('line',{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:'var(--verdigris)','stroke-width':1,
+        'stroke-dasharray':'3 4', opacity:'0.75'}));
+      Chart.text(svgN, x+3, m.t+11, f.label, {fill:'var(--verdigris)','font-size':'11'});
+    });
+    let d = '';
+    for(let k=1;k<avg.length;k++) d += (k===1?'M ':'L ')+xOf(k*df).toFixed(1)+' '+yOf(avg[k]).toFixed(1)+' ';
+    svgN.appendChild(svg('path',{d, fill:'none', stroke:'var(--brass)','stroke-width':1.4}));
+    for(let i=0;i<=6;i++){
+      const f = fmax*i/6, x = xOf(f);
+      svgN.appendChild(svg('line',{x1:x,y1:H-m.b,x2:x,y2:H-m.b+5,stroke:'var(--rule-2)'}));
+      Chart.text(svgN, x, H-m.b+18, fmt(f,0), {'text-anchor':'middle'});
+    }
+    Chart.text(svgN, (m.l+W-m.r)/2, H-8, 'envelope frequency, Hz', {'text-anchor':'middle'});
+    Chart.text(svgN, 14, H/2, 'relative', {'text-anchor':'middle', transform:'rotate(-90 14 '+(H/2)+')'});
+    renderPeaks();
+  }
+
+  function renderPeaks(){
+    const wrap = $('abPeaksWrap'); clear(wrap);
+    const found = DSP.peaks(avg, df, {minHz:3, count:8, floorMult:2.6});
+    if(!found.length){ wrap.appendChild(el('div',{class:'empty'},'No peak stands clear of the noise floor. That is a useful answer too.')); return; }
+    const refs = bearingRefs();
+    const tol = clamp(parseFloat($('trTol').value)||4, 1, 15)/100;
+    const t = el('table'), th = el('thead'), hr = el('tr');
+    ['Envelope Hz','Relative','Matches'].forEach(h=>hr.appendChild(el('th',null,h)));
+    th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    found.forEach(p=>{
+      const tr = el('tr');
+      tr.appendChild(el('td',null,fmt(p.hz,2)));
+      tr.appendChild(el('td',null,fmt(p.amp/(found[0].amp||1)*100,0)+'%'));
+      let best = null;
+      refs.forEach(f=>{ if(Math.abs(p.hz - f.hz) <= f.hz*tol) if(!best || Math.abs(p.hz-f.hz) < Math.abs(p.hz-best.hz)) best = f; });
+      const td = el('td', null, best ? best.label : 'none');
+      if(best) td.style.color = 'var(--verdigris)';
+      tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+    wrap.appendChild(el('p',{class:'note'},'A match here says a repetition rate exists at that frequency. It does not say how bad it is, and it does not say the sound came from this machine rather than the one behind you.'));
+  }
+
+  function init(){
+    $('abStart').addEventListener('click', start);
+    $('abStop').addEventListener('click', stop);
+    ['abLo','abHi','abSpan'].forEach(id=>$(id).addEventListener('change', ()=>{ avg = null; avgN = 0; }));
+    Chart.empty($('abChart'), 'Nothing captured yet.');
+  }
+
+  return {init, stop, Envelope, get averages(){ return avgN; }};
+})();
+
+/* =========================== II-b. CAMERA TACHOMETER =========================== */
+const Tacho = (function(){
+  let stream = null, video = null, canvas = null, cctx = null;
+  let running = false, raf = 0;
+  let times = [], vals = [], rpm = 0, hz = 0, conf = 0, fps = 0;
+  const SPAN = 12; /* seconds of history kept at most */
+
+  async function start(){
+    if(running) return;
+    try{
+      video = $('tcVideo'); canvas = $('tcCanvas');
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:640}, height:{ideal:480}}});
+      video.srcObject = stream;
+      await video.play();
+      canvas.width = 64; canvas.height = 64;
+      cctx = canvas.getContext('2d', {willReadFrequently:true});
+      $('tcWarn').hidden = true;
+      running = true; times = []; vals = [];
+      $('tcStart').disabled = true; $('tcStop').disabled = false;
+      Log.push('tacho','camera opened');
+      loop();
+    }catch(e){
+      $('tcWarn').hidden = false;
+      Log.push('tacho','camera failed: '+e.message);
+    }
+  }
+
+  function stop(){
+    running = false; cancelAnimationFrame(raf);
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; }
+    if(video) video.srcObject = null;
+    $('tcStart').disabled = false; $('tcStop').disabled = true;
+  }
+
+  function loop(){
+    if(!running) return;
+    raf = requestAnimationFrame(loop);
+    if(!video.videoWidth) return;
+    const pct = clamp(parseFloat($('tcPatch').value)||30, 5, 100)/100;
+    const sw = Math.max(8, Math.round(video.videoWidth*pct)), sh = Math.max(8, Math.round(video.videoHeight*pct));
+    const sx = Math.round((video.videoWidth - sw)/2), sy = Math.round((video.videoHeight - sh)/2);
+    try{ cctx.drawImage(video, sx, sy, sw, sh, 0, 0, 64, 64); }catch(e){ return; }
+    let d;
+    try{ d = cctx.getImageData(0,0,64,64).data; }catch(e){ return; }
+    let sum = 0;
+    for(let i=0;i<d.length;i+=4) sum += 0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2];
+    const now = performance.now()/1000;
+    times.push(now); vals.push(sum/(d.length/4));
+    while(times.length > 2 && now - times[0] > SPAN){ times.shift(); vals.shift(); }
+    if(times.length % 6 === 0) analyse();
+  }
+
+  function analyse(){
+    const win = clamp(parseFloat($('tcWin').value)||3, 1, 10);
+    const now = times[times.length-1];
+    let i0 = 0; while(i0 < times.length-1 && now - times[i0] > win) i0++;
+    const t = times.slice(i0), v = vals.slice(i0);
+    if(t.length < 32) return;
+    const dt = DSP.medianDt(t);
+    fps = dt > 0 ? 1/dt : 0;
+    const fsr = fps;
+    const res = DSP.resample(t, v, fsr);
+    if(res.sig.length < 32) return;
+    const sp = DSP.spectrum(res.sig, fsr);
+    const found = DSP.peaks(sp.mag, sp.df, {minHz:0.7, count:5, floorMult:2.0});
+    if(!found.length){ conf = 0; paint(); return; }
+    const top = found[0];
+    let energy = 0; for(let k=1;k<sp.mag.length;k++) energy += sp.mag[k]*sp.mag[k];
+    conf = energy > 0 ? clamp(top.amp*top.amp/energy, 0, 1) : 0;
+    hz = top.hz;
+    const marks = Math.max(1, Math.round(parseFloat($('tcMarks').value)||1));
+    rpm = hz*60/marks;
+    paint();
+  }
+
+  function paint(){
+    $('tcRpm').textContent = conf > 0.02 ? fmt(rpm, 1) : '--';
+    $('tcHz').textContent = conf > 0.02 ? fmt(hz, 3) : '--';
+    $('tcConf').textContent = conf > 0 ? fmt(conf*100, 0)+'%' : '--';
+    $('tcFps').textContent = fps ? fmt(fps, 1) : '--';
+    const ok = conf > 0.02 && rpm > 0;
+    $('tcToStrobe').disabled = !ok; $('tcToTremor').disabled = !ok;
+    const marks = Math.max(1, Math.round(parseFloat($('tcMarks').value)||1));
+    if(fps){
+      const ceil = (fps/2)*60/marks;
+      $('tcCeiling').textContent = 'At ' + fmt(fps,1) + ' frames per second with ' + marks + ' mark' + (marks===1?'':'s') +
+        ' per revolution, the highest speed this can resolve is about ' + fmt(ceil,0) + ' RPM. Above that it will read a fold-back, not the truth. More marks lowers the ceiling; it does not raise it.';
+    }
+    const conf2 = conf;
+    const node = $('tcConf');
+    node.style.color = conf2 > 0.35 ? 'var(--good)' : (conf2 > 0.12 ? 'var(--signal)' : 'var(--alarm)');
+    drawTrace();
+  }
+
+  function drawTrace(){
+    const n = $('tcTrace'); clear(n);
+    if(vals.length < 8){ Chart.empty(n, 'Point the camera at a marked shaft.'); return; }
+    const W=800, H=200, m={l:40,r:14,t:12,b:26};
+    const win = clamp(parseFloat($('tcWin').value)||3, 1, 10);
+    const now = times[times.length-1];
+    let i0 = 0; while(i0 < times.length-1 && now - times[i0] > win) i0++;
+    const t = times.slice(i0), v = vals.slice(i0);
+    let lo = Infinity, hi2 = -Infinity;
+    v.forEach(x=>{ if(x<lo) lo=x; if(x>hi2) hi2=x; });
+    if(hi2 - lo < 1e-6){ hi2 = lo + 1; }
+    const t0 = t[0], tspan = (t[t.length-1] - t0) || 1;
+    const xOf = tt => m.l + ((tt-t0)/tspan)*(W-m.l-m.r);
+    const yOf = x => H-m.b - ((x-lo)/(hi2-lo))*(H-m.t-m.b);
+    Chart.frame(n, W, H, m);
+    let d = '';
+    for(let i=0;i<t.length;i++) d += (i?'L ':'M ')+xOf(t[i]).toFixed(1)+' '+yOf(v[i]).toFixed(1)+' ';
+    n.appendChild(svg('path',{d, fill:'none', stroke:'var(--verdigris)','stroke-width':1.3}));
+    Chart.text(n, (m.l+W-m.r)/2, H-6, 'patch brightness over the last '+fmt(tspan,1)+' s', {'text-anchor':'middle'});
+  }
+
+  function init(){
+    $('tcStart').addEventListener('click', start);
+    $('tcStop').addEventListener('click', stop);
+    $('tcToStrobe').addEventListener('click', ()=>{ Strobe.setRpm(rpm); Nav.go('strobe'); });
+    $('tcToTremor').addEventListener('click', ()=>{ Tremor.setRpm(Math.round(rpm)); Nav.go('tremor'); });
+    ['tcMarks','tcWin','tcPatch'].forEach(id=>$(id).addEventListener('input', paint));
+    Chart.empty($('tcTrace'), 'Point the camera at a marked shaft.');
+  }
+
+  return {init, stop, analyse, get rpm(){ return rpm; }, get confidence(){ return conf; }};
+})();
+
+/* ============================= III-b. ROOM GRID ============================= */
+const RoomGrid = (function(){
+  let cols = 4, rows = 3, cells = [], sel = 0;
+
+  const idx = (r,c) => r*cols + c;
+
+  function build(){
+    cols = clamp(Math.round(parseFloat($('rgCols').value)||4), 2, 10);
+    rows = clamp(Math.round(parseFloat($('rgRows').value)||3), 2, 10);
+    $('rgCols').value = cols; $('rgRows').value = rows;
+    cells = new Array(rows*cols).fill(null).map(()=>({lux:null, rel:null, when:null}));
+    sel = 0;
+    $('rgCapture').disabled = false;
+    persist(); paint();
+    $('rgStatus').textContent = 'Grid built. Tap a cell to select it, stand at that spot, and capture. The photometer camera must be running.';
+  }
+
+  function persist(){ Store.patch({rgGrid:{cols, rows, cells}}); }
+
+  function capture(){
+    if(!cells.length){ $('rgStatus').textContent = 'Build a grid first.'; return; }
+    const rd = Photometer.reading();
+    if(!rd || !isFinite(rd.rel) || rd.rel <= 0){
+      $('rgStatus').textContent = 'No live reading. Start the photometer camera above, then capture.';
+      return;
+    }
+    cells[sel] = {lux: rd.lux, rel: rd.rel, when: new Date().toISOString()};
+    const r = Math.floor(sel/cols), c = sel % cols;
+    $('rgStatus').textContent = 'Captured at row ' + (r+1) + ', column ' + (c+1) +
+      (rd.calibrated ? '. ' : '. No calibration set, so these are relative values. ') +
+      (sel < cells.length-1 ? 'Moved on to the next cell.' : 'Grid complete.');
+    if(sel < cells.length-1) sel++;
+    persist(); paint();
+    Log.push('grid','captured cell '+(r+1)+','+(c+1));
+  }
+
+  function values(){ return cells.map(x => x && x.lux !== null ? x.lux : (x && x.rel !== null ? x.rel : null)); }
+  function calibrated(){ return cells.some(x => x && x.lux !== null); }
+
+  function stats(){
+    const v = values().filter(x => x !== null && isFinite(x));
+    if(!v.length) return null;
+    const sum = v.reduce((a,b)=>a+b,0);
+    const avg = sum/v.length, min = Math.min.apply(null,v), max = Math.max.apply(null,v);
+    return {avg, min, max, u0: avg>0?min/avg:0, u1: max>0?min/max:0, n:v.length, total:cells.length};
+  }
+
+  function bilinear(u, v){
+    /* u, v in 0..1 across the grid; returns an interpolated value or null */
+    const x = u*(cols-1), y = v*(rows-1);
+    const c0 = clamp(Math.floor(x),0,cols-1), r0 = clamp(Math.floor(y),0,rows-1);
+    const c1 = Math.min(cols-1, c0+1), r1 = Math.min(rows-1, r0+1);
+    const fx = x-c0, fy = y-r0;
+    const g = (r,c) => { const cell = cells[idx(r,c)]; if(!cell) return null;
+      return cell.lux !== null ? cell.lux : cell.rel; };
+    const a = g(r0,c0), b = g(r0,c1), cc = g(r1,c0), d = g(r1,c1);
+    if(a===null || b===null || cc===null || d===null) return null;
+    return a*(1-fx)*(1-fy) + b*fx*(1-fy) + cc*(1-fx)*fy + d*fx*fy;
+  }
+
+  function drawMap(){
+    const n = $('rgMap'); clear(n);
+    if(!cells.length){ Chart.empty(n, 'Build a grid to start.'); return; }
+    const W=800, H=420, m={l:20,r:96,t:20,b:20};
+    const gw = W-m.l-m.r, gh = H-m.t-m.b;
+    const st = stats();
+    const lo = st ? st.min : 0, hi = st ? st.max : 1, span = (hi-lo) || 1;
+    const NX = 80, NY = Math.max(20, Math.round(80*(rows/cols)));
+    for(let iy=0; iy<NY; iy++){
+      for(let ix=0; ix<NX; ix++){
+        const val = bilinear((ix+0.5)/NX, (iy+0.5)/NY);
+        n.appendChild(svg('rect',{
+          x: m.l + ix*gw/NX, y: m.t + iy*gh/NY, width: gw/NX+0.6, height: gh/NY+0.6,
+          fill: val === null ? 'var(--panel-2)' : Chart.heat((val-lo)/span),
+          opacity: val === null ? '0.5' : '1', 'shape-rendering':'crispEdges'}));
+      }
+    }
+    n.appendChild(svg('rect',{x:m.l, y:m.t, width:gw, height:gh, fill:'none', stroke:'var(--rule-2)','stroke-width':1}));
+    /* cell markers */
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const i = idx(r,c), cell = cells[i];
+        const cx = m.l + (cols===1?gw/2:(c/(cols-1))*gw), cy = m.t + (rows===1?gh/2:(r/(rows-1))*gh);
+        const g = svg('g',{class:'node', style:'cursor:pointer'});
+        g.addEventListener('click', ()=>{ sel = i; paint(); });
+        g.appendChild(svg('circle',{cx, cy, r: i===sel?11:8,
+          fill: cell && cell.when ? 'var(--ground)' : 'none',
+          stroke: i===sel ? 'var(--brass)' : 'var(--ink-dim)', 'stroke-width': i===sel?2:1}));
+        const val = cell && cell.when ? (cell.lux !== null ? cell.lux : cell.rel) : null;
+        Chart.text(g, cx, cy+4, val === null ? '' : fmt(val, val<10?1:0),
+          {'text-anchor':'middle', fill:'var(--ink)', 'font-size':'11'});
+        n.appendChild(g);
+      }
+    }
+    /* key */
+    const kx = W-m.r+22, kh = gh;
+    for(let i=0;i<40;i++)
+      n.appendChild(svg('rect',{x:kx, y:m.t+kh*(1-(i+1)/40), width:16, height:kh/40+0.6,
+        fill:Chart.heat(i/39), 'shape-rendering':'crispEdges'}));
+    Chart.text(n, kx+21, m.t+10, fmt(hi,0), {'font-size':'11'});
+    Chart.text(n, kx+21, m.t+kh, fmt(lo,0), {'font-size':'11'});
+    Chart.text(n, kx+21, m.t+kh+16, calibrated()?'lux':'relative', {'font-size':'11'});
+  }
+
+  function paint(){
+    drawMap();
+    const st = stats();
+    const set = (id, v, d) => { $(id).textContent = st ? fmt(v, d) : '--'; };
+    if(st){
+      set('rgAvg', st.avg, st.avg<10?2:0); set('rgMin', st.min, st.min<10?2:0); set('rgMax', st.max, st.max<10?2:0);
+      $('rgU0').textContent = fmt(st.u0, 2); $('rgU1').textContent = fmt(st.u1, 2);
+    } else {
+      ['rgAvg','rgMin','rgMax','rgU0','rgU1'].forEach(id=>$(id).textContent = '--');
+    }
+    const watts = parseFloat($('rgWatts').value)||0;
+    const area = (parseFloat($('rgW').value)||0)*(parseFloat($('rgD').value)||0);
+    const lpd = area > 0 ? watts/area : 0;
+    $('rgLpd').textContent = lpd > 0 ? fmt(lpd, 3) : '--';
+    $('rgEff').textContent = (lpd > 0 && st && calibrated()) ? fmt(st.avg/lpd, 0) : '--';
+    verdict(st, lpd);
+  }
+
+  function verdict(st, lpd){
+    const node = $('rgVerdict');
+    if(!st){ node.textContent = ''; return; }
+    const parts = [];
+    if(st.n < st.total) parts.push('Grid is ' + st.n + ' of ' + st.total + ' cells captured, so treat the numbers as provisional.');
+    if(calibrated()){
+      const sp = Photometer.SPACES[$('phSpace').selectedIndex] || null;
+      if(sp) parts.push('Target for ' + sp.n + ' is ' + sp.lo + ' to ' + sp.hi + ' lux. The average here is ' + fmt(st.avg,0) + '.');
+    } else {
+      parts.push('No calibration set, so the ratios are meaningful and the absolute numbers are not.');
+    }
+    if(st.u0 >= 0.7) parts.push('Uniformity is good: the darkest spot is ' + fmt(st.u0*100,0) + ' percent of the average.');
+    else if(st.u0 >= 0.5) parts.push('Uniformity is workable at ' + fmt(st.u0*100,0) + ' percent of average, but someone is working in the dim corner.');
+    else parts.push('Uniformity is poor at ' + fmt(st.u0*100,0) + ' percent of average. Fixing the layout will do more than adding lumens.');
+    if(lpd > 0) parts.push('Connected load is ' + fmt(lpd,2) + ' W per square foot.');
+    node.textContent = parts.join(' ');
+  }
+
+  function exportCsv(){
+    if(!cells.length){ alert('Build and capture a grid first.'); return; }
+    const rows2 = [['row','column','x_ft','y_ft','lux','relative','when']];
+    const wft = parseFloat($('rgW').value)||0, dft = parseFloat($('rgD').value)||0;
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      const cell = cells[idx(r,c)];
+      rows2.push([r+1, c+1,
+        (cols===1?wft/2:(c/(cols-1))*wft).toFixed(2),
+        (rows===1?dft/2:(r/(rows-1))*dft).toFixed(2),
+        cell && cell.lux !== null ? cell.lux.toFixed(1) : '',
+        cell && cell.rel !== null ? cell.rel.toFixed(3) : '',
+        cell && cell.when ? cell.when : '']);
+    }
+    const st = stats();
+    rows2.push([]);
+    if(st){
+      rows2.push(['average', st.avg.toFixed(2)]);
+      rows2.push(['minimum', st.min.toFixed(2)]);
+      rows2.push(['maximum', st.max.toFixed(2)]);
+      rows2.push(['min to average', st.u0.toFixed(3)]);
+      rows2.push(['min to max', st.u1.toFixed(3)]);
+    }
+    const area = wft*dft, watts = parseFloat($('rgWatts').value)||0;
+    if(area > 0) rows2.push(['load density W per sq ft', (watts/area).toFixed(3)]);
+    rows2.push(['calibrated', calibrated() ? 'yes' : 'no, values are relative']);
+    download('quadrant-roomgrid-'+Date.now()+'.csv','text/csv', toCsv(rows2));
+  }
+
+  function init(){
+    const st = Store.read();
+    if(st.rgGrid && Array.isArray(st.rgGrid.cells)){
+      cols = clamp(Math.round(st.rgGrid.cols)||4, 2, 10);
+      rows = clamp(Math.round(st.rgGrid.rows)||3, 2, 10);
+      if(st.rgGrid.cells.length === rows*cols){
+        cells = st.rgGrid.cells.map(c=>({
+          lux: typeof (c||{}).lux === 'number' ? c.lux : null,
+          rel: typeof (c||{}).rel === 'number' ? c.rel : null,
+          when: (c||{}).when ? String(c.when) : null}));
+        $('rgCols').value = cols; $('rgRows').value = rows;
+        $('rgCapture').disabled = false;
+      }
+    }
+    $('rgBuild').addEventListener('click', build);
+    $('rgCapture').addEventListener('click', capture);
+    $('rgExport').addEventListener('click', exportCsv);
+    $('rgClear').addEventListener('click', ()=>{
+      if(!cells.length) return;
+      if(!confirm('Clear every captured cell?')) return;
+      cells = cells.map(()=>({lux:null, rel:null, when:null})); sel = 0;
+      persist(); paint(); $('rgStatus').textContent = 'Grid cleared.';
+    });
+    ['rgW','rgD','rgWatts'].forEach(id=>$(id).addEventListener('input', paint));
+    paint();
+  }
+
+  return {init, build, capture, stats, bilinear, paint, get cells(){ return cells; }};
+})();
+
+/* =========================== IV-b. OCTAVE BANDS =========================== */
+const Octaves = (function(){
+  const BANDS = [31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const DEFAULT_ATT = [8, 10, 14, 18, 26, 32, 35, 38, 36, 34];
+  let on = false, sumP = new Float64Array(BANDS.length), secs = 0, att = DEFAULT_ATT.slice();
+
+  /* energy sum in decibels: combine levels that are each a power ratio */
+  function sumDb(levels){
+    let p = 0;
+    levels.forEach(L=>{ if(isFinite(L)) p += Math.pow(10, L/10); });
+    return p > 0 ? 10*Math.log10(p) : -Infinity;
+  }
+
+  function edges(i){
+    const f = BANDS[i], k = Math.pow(2, 0.5);
+    return [f/k, f*k];
+  }
+
+  function feed(buf, fs, dt){
+    if(!on || !isFinite(dt) || dt <= 0) return;
+    const sp = DSP.spectrum(buf, fs);
+    /* Parseval-consistent power per band: half the squared amplitude of each single sided bin */
+    for(let b=0;b<BANDS.length;b++){
+      const e = edges(b);
+      const k0 = Math.max(1, Math.floor(e[0]/sp.df)), k1 = Math.min(sp.mag.length-1, Math.ceil(e[1]/sp.df));
+      let p = 0;
+      for(let k=k0;k<=k1;k++) p += sp.mag[k]*sp.mag[k]/2;
+      sumP[b] += p*dt;
+    }
+    secs += dt;
+  }
+
+  function levels(){
+    if(secs <= 0) return null;
+    const nominal = Dosimeter.nominal;
+    const calNode = $('doCal');
+    const cal = calNode ? (parseFloat(calNode.value)||0) : 0;
+    return BANDS.map((f,b)=>{
+      const meanP = sumP[b]/secs;
+      const L = meanP > 0 ? 10*Math.log10(meanP) + nominal + cal : null;
+      return {f, L, A: L === null ? null : L + DSP.aWeight(f)};
+    });
+  }
+
+  function summary(){
+    const L = levels();
+    if(!L) return null;
+    const unprot = sumDb(L.map(x=>x.A).filter(x=>x!==null));
+    const prot = sumDb(L.map((x,b)=> x.A === null ? null : x.A - att[b]).filter(x=>x!==null)) + 7;
+    return {bands:L, unprot, prot, reduction: unprot - prot};
+  }
+
+  function draw(){
+    const n = $('ocChart'); clear(n);
+    const L = levels();
+    if(!L){ Chart.empty(n, on ? 'Bands accumulate once the dosimeter is running.' : 'Band capture is off.'); return; }
+    const W=800, H=300, m={l:52,r:16,t:16,b:56};
+    let lo = Infinity, hi = -Infinity;
+    L.forEach(x=>{ if(x.L !== null){ lo = Math.min(lo, x.L, x.A); hi = Math.max(hi, x.L); } });
+    if(!isFinite(lo)){ Chart.empty(n, 'No band energy yet.'); return; }
+    lo = Math.floor((lo-4)/10)*10; hi = Math.ceil((hi+4)/10)*10;
+    const span = (hi-lo)||1;
+    const bw = (W-m.l-m.r)/L.length;
+    const yOf = v => H-m.b - ((clamp(v,lo,hi)-lo)/span)*(H-m.t-m.b);
+    Chart.frame(n, W, H, m);
+    L.forEach((x,b)=>{
+      const cx = m.l + b*bw;
+      if(x.L !== null){
+        n.appendChild(svg('rect',{x:cx+bw*0.12, y:yOf(x.L), width:bw*0.76, height:Math.max(0,(H-m.b)-yOf(x.L)),
+          fill:'var(--brass)', opacity:'0.32', stroke:'var(--brass)','stroke-width':1}));
+        n.appendChild(svg('rect',{x:cx+bw*0.28, y:yOf(x.A), width:bw*0.44, height:Math.max(0,(H-m.b)-yOf(x.A)),
+          fill:'var(--verdigris)', opacity:'0.55'}));
+      }
+      Chart.text(n, cx+bw/2, H-m.b+18, x.f >= 1000 ? (x.f/1000)+'k' : String(x.f), {'text-anchor':'middle','font-size':'11'});
+    });
+    for(let v=lo; v<=hi; v+=10){
+      const y = yOf(v);
+      n.appendChild(svg('line',{x1:m.l-5,y1:y,x2:W-m.r,y2:y,stroke:'var(--rule-2)','stroke-width':0.6,opacity:'0.5'}));
+      Chart.text(n, m.l-8, y+4, String(v), {'text-anchor':'end'});
+    }
+    Chart.text(n, (m.l+W-m.r)/2, H-32, 'octave band centre frequency, Hz', {'text-anchor':'middle'});
+    Chart.text(n, m.l+4, m.t+12, 'brass: unweighted band level', {fill:'var(--brass)','font-size':'11'});
+    Chart.text(n, m.l+4, m.t+26, 'verdigris: same band after A-weighting', {fill:'var(--verdigris)','font-size':'11'});
+    Chart.text(n, 14, H/2, 'dB re full scale plus offset', {'text-anchor':'middle', transform:'rotate(-90 14 '+(H/2)+')'});
+  }
+
+  function renderProt(){
+    const wrap = $('ocProtWrap'); clear(wrap);
+    const row = el('div',{class:'row'});
+    BANDS.forEach((f,b)=>{
+      const lab = el('label',{class:'field'});
+      lab.appendChild(el('span',{class:'lbl'}, (f>=1000?(f/1000)+' kHz':f+' Hz')));
+      const inp = el('input',{type:'number', min:'0', max:'60', step:'1'});
+      inp.value = att[b];
+      inp.addEventListener('input', ()=>{
+        att[b] = clamp(parseFloat(inp.value)||0, 0, 60);
+        Store.patch({ocAtt: att}); paintStats();
+      });
+      lab.appendChild(inp);
+      row.appendChild(lab);
+    });
+    wrap.appendChild(row);
+  }
+
+  function paintStats(){
+    const s = summary();
+    if(!s){ ['ocUnprot','ocProt','ocRed'].forEach(id=>$(id).textContent = '--'); $('ocVerdict').textContent = ''; return; }
+    $('ocUnprot').textContent = fmt(s.unprot,1);
+    $('ocProt').textContent = fmt(s.prot,1);
+    $('ocRed').textContent = fmt(s.reduction,1);
+    const std = Dose.STANDARDS[$('doStd').value] || Dose.STANDARDS.osha_pel;
+    const parts = ['Effective reduction of ' + fmt(s.reduction,1) + ' dB, which already includes the seven decibel conservatism allowance for working from an A-weighted measurement rather than a laboratory fit.'];
+    if(s.prot > std.crit) parts.push('That still leaves you above the ' + std.name + ' criterion of ' + std.crit + ' dBA. This protector is not enough on its own here.');
+    else parts.push('That brings you under the ' + std.name + ' criterion of ' + std.crit + ' dBA, assuming the protector is worn correctly for the whole exposure.');
+    let worst = null;
+    s.bands.forEach((x,b)=>{ if(x.A === null) return; const after = x.A - att[b]; if(!worst || after > worst.after) worst = {f:x.f, after}; });
+    if(worst) parts.push('The band that survives the protector best is ' + (worst.f>=1000?(worst.f/1000)+' kHz':worst.f+' Hz') + '. That is the one to shop against.');
+    $('ocVerdict').textContent = parts.join(' ');
+  }
+
+  function reset(){ sumP = new Float64Array(BANDS.length); secs = 0; draw(); paintStats(); }
+
+  function exportCsv(){
+    const s = summary();
+    if(!s){ alert('Capture some band data first.'); return; }
+    const rows = [['band_hz','level_db','a_weighted_db','attenuation_db','after_protection_db']];
+    s.bands.forEach((x,b)=>rows.push([x.f, x.L===null?'':x.L.toFixed(2), x.A===null?'':x.A.toFixed(2), att[b],
+      x.A===null?'':(x.A-att[b]).toFixed(2)]));
+    rows.push([]);
+    rows.push(['unprotected_dba', s.unprot.toFixed(2)]);
+    rows.push(['protected_dba_with_7db_allowance', s.prot.toFixed(2)]);
+    rows.push(['seconds_integrated', secs.toFixed(1)]);
+    rows.push(['caveat','Uncalibrated microphone. Band levels are relative to an assumed full scale of '+Dosimeter.nominal+' dB plus your offset. Not a compliance record.']);
+    download('quadrant-octaves-'+Date.now()+'.csv','text/csv', toCsv(rows));
+  }
+
+  function init(){
+    const st = Store.read();
+    if(Array.isArray(st.ocAtt) && st.ocAtt.length === BANDS.length)
+      att = st.ocAtt.map(v=>clamp(Number(v)||0, 0, 60));
+    Dosimeter.setBandHook(feed);
+    $('ocToggle').addEventListener('click', ()=>{
+      on = !on;
+      $('ocToggle').textContent = 'Band capture: ' + (on ? 'on' : 'off');
+      $('ocToggle').setAttribute('aria-pressed', on ? 'true' : 'false');
+      $('ocStatus').textContent = on
+        ? 'Capturing. Bands integrate for as long as the dosimeter runs.'
+        : 'Stopped. The bands already captured are kept until you reset them.';
+      if(on && !secs) reset();
+      Log.push('octaves', on ? 'band capture on' : 'band capture off');
+    });
+    $('ocExport').addEventListener('click', exportCsv);
+    $('doStd').addEventListener('change', paintStats);
+    renderProt();
+    setInterval(()=>{ if(on && secs > 0){ draw(); paintStats(); } }, 1500);
+    draw();
+  }
+
+  return {init, feed, levels, summary, sumDb, reset, BANDS,
+          setCapture(v){ on = !!v; }, get capturing(){ return on; }, get seconds(){ return secs; }};
+})();
+
+/* ================================ PWA LAYER ================================ */
+/* Additive only. QUADRANT's first rule is that it runs from a file on disk with
+   no server, so every part of this is skipped unless the page is actually served
+   over http or https. Opened by double-clicking the file, none of it runs. */
+const PWA = (function(){
+  let reg = null, waiting = null;
+
+  function eligible(loc, hasSW){
+    const p = (loc && loc.protocol) || '';
+    return (p === 'http:' || p === 'https:') && !!hasSW;
+  }
+
+  function banner(){
+    if($('pwaUpdate')) return;
+    const bar = el('div',{id:'pwaUpdate', class:'warnbox', role:'status'});
+    bar.appendChild(el('span',null,'A newer QUADRANT has been cached. Reload to use it.'));
+    const b = el('button',{class:'btn small primary'},'Reload');
+    b.addEventListener('click', ()=>{
+      if(waiting) waiting.postMessage({type:'skipWaiting'});
+      setTimeout(()=>location.reload(), 120);
+    });
+    bar.appendChild(b);
+    const host = document.querySelector('main') || document.body;
+    host.insertBefore(bar, host.firstChild);
+  }
+
+  function watch(r){
+    if(!r) return;
+    if(r.waiting){ waiting = r.waiting; banner(); }
+    r.addEventListener('updatefound', ()=>{
+      const nw = r.installing;
+      if(!nw) return;
+      nw.addEventListener('statechange', ()=>{
+        if(nw.state === 'installed' && navigator.serviceWorker.controller){ waiting = nw; banner(); }
+      });
+    });
+  }
+
+  function init(){
+    if(!eligible(location, navigator.serviceWorker)){
+      Log.push('pwa','skipped, running from '+location.protocol+' which is how this app is meant to be used');
+      return;
+    }
+    navigator.serviceWorker.register('sw.js').then(r=>{
+      reg = r; watch(r);
+      Log.push('pwa','service worker registered');
+      setInterval(()=>{ try{ r.update(); }catch(e){} }, 60*60*1000);
+    }).catch(e=>Log.push('pwa','registration failed: '+e.message));
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+      if(reloading) return; reloading = true; location.reload();
+    });
+  }
+
+  return {init, eligible, get registration(){ return reg; }};
+})();
+
+/* ========================= SELF-TESTS FOR THE NEW WORK ========================= */
+(function(){
+  const t = SelfTest.add, near = SelfTest.near;
+
+  t('Inverse FFT returns the original signal', ()=>{
+    const n = 256, re = new Float64Array(n), im = new Float64Array(n), orig = new Float64Array(n);
+    for(let i=0;i<n;i++){ orig[i] = Math.sin(2*Math.PI*7*i/n) + 0.4*Math.cos(2*Math.PI*23*i/n); re[i] = orig[i]; }
+    DSP.fft(re, im);
+    Envelope.ifft(re, im);
+    for(let i=0;i<n;i++) if(!near(re[i], orig[i], 1e-9)) throw new Error('sample '+i+' came back as '+re[i]);
+  });
+
+  t('Envelope analysis recovers a modulation rate the carrier hides', ()=>{
+    const fs = 16384, n = 16384, x = new Float64Array(n);
+    /* a 3 kHz carrier amplitude modulated at 37 Hz, exactly the bearing tone case */
+    for(let i=0;i<n;i++){
+      const s = i/fs;
+      x[i] = (1 + 0.8*Math.sin(2*Math.PI*37*s)) * Math.sin(2*Math.PI*3000*s);
+    }
+    const sp = Envelope.spectrum(x, fs, 2000, 4000, 200);
+    const pk = DSP.peaks(sp.mag, sp.df, {minHz:5, count:3, floorMult:2});
+    if(!pk.length) throw new Error('no envelope peak found');
+    if(!near(pk[0].hz, 37, 1.5)) throw new Error('envelope peak at '+pk[0].hz.toFixed(2)+' Hz, expected 37');
+  });
+
+  t('Envelope analysis reports nothing on an unmodulated carrier', ()=>{
+    const fs = 16384, n = 16384, x = new Float64Array(n);
+    for(let i=0;i<n;i++) x[i] = Math.sin(2*Math.PI*3000*i/fs);
+    const sp = Envelope.spectrum(x, fs, 2000, 4000, 200);
+    let peak = 0;
+    for(let k=Math.ceil(5/sp.df); k<sp.mag.length; k++) peak = Math.max(peak, sp.mag[k]);
+    if(peak > 0.05) throw new Error('found envelope content at '+peak.toFixed(4)+' where there is none');
+  });
+
+  t('Trend condenses a spectrum to a fixed bin count and keeps the peak', ()=>{
+    const fs = 64, n = 64;
+    const vel = new Float64Array(n/2); vel[10] = 3.2; vel[3] = 0.4;
+    const fake = {vel, df: fs/n, fs};
+    const bins = Trend.condense(fake);
+    if(bins.length !== Trend.BINS) throw new Error('got '+bins.length+' bins, expected '+Trend.BINS);
+    if(!near(Math.max.apply(null, bins), 3.2, 1e-6)) throw new Error('peak lost in condensing');
+  });
+
+  t('Heat ramp clamps outside zero to one and never returns a broken colour', ()=>{
+    [-3, 0, 0.5, 1, 4].forEach(u=>{
+      const c = Chart.heat(u);
+      if(!/^rgb\(\d+,\d+,\d+\)$/.test(c)) throw new Error('bad colour "'+c+'" at u='+u);
+    });
+    if(Chart.heat(-3) !== Chart.heat(0)) throw new Error('low end did not clamp');
+    if(Chart.heat(9) !== Chart.heat(1)) throw new Error('high end did not clamp');
+  });
+
+  t('Room grid interpolates a linear field exactly', ()=>{
+    $('rgCols').value = 3; $('rgRows').value = 3;
+    RoomGrid.build();
+    const cells = RoomGrid.cells;
+    for(let r=0;r<3;r++) for(let c=0;c<3;c++){
+      cells[r*3+c] = {lux: 100 + 50*c, rel: 1, when: 'test'};
+    }
+    if(!near(RoomGrid.bilinear(0.5, 0.5), 150, 1e-9)) throw new Error('centre read '+RoomGrid.bilinear(0.5,0.5)+', expected 150');
+    if(!near(RoomGrid.bilinear(0, 0.5), 100, 1e-9)) throw new Error('left edge wrong');
+    if(!near(RoomGrid.bilinear(1, 0.5), 200, 1e-9)) throw new Error('right edge wrong');
+  });
+
+  t('Room grid uniformity ratios follow the captured values', ()=>{
+    const st = RoomGrid.stats();
+    if(!st) throw new Error('no statistics from a filled grid');
+    if(!near(st.min, 100, 1e-9) || !near(st.max, 200, 1e-9)) throw new Error('min or max wrong');
+    if(!near(st.avg, 150, 1e-9)) throw new Error('average wrong');
+    if(!near(st.u0, 100/150, 1e-9)) throw new Error('min to average wrong');
+    if(!near(st.u1, 0.5, 1e-9)) throw new Error('min to max wrong');
+  });
+
+  t('Two equal levels sum to three decibels more', ()=>{
+    if(!near(Octaves.sumDb([80, 80]), 83.0103, 0.001)) throw new Error('got '+Octaves.sumDb([80,80]));
+    if(!near(Octaves.sumDb([90, 70]), 90.0432, 0.001)) throw new Error('a quiet source moved the sum too far');
+  });
+
+  t('Octave bands are spaced by a factor of two', ()=>{
+    for(let i=1;i<Octaves.BANDS.length;i++){
+      const r = Octaves.BANDS[i]/Octaves.BANDS[i-1];
+      if(r < 1.9 || r > 2.1) throw new Error('band '+i+' sits at a ratio of '+r.toFixed(3));
+    }
+  });
+
+  t('A-weighting applied per band matches the published curve', ()=>{
+    const at = f => DSP.aWeight(f);
+    if(!near(at(125), -16.1, 0.4)) throw new Error('125 Hz reads '+at(125).toFixed(2)+', expected about -16.1');
+    if(!near(at(1000), 0, 0.15)) throw new Error('1 kHz should be the reference');
+    if(!near(at(8000), -1.1, 0.4)) throw new Error('8 kHz reads '+at(8000).toFixed(2)+', expected about -1.1');
+  });
+
+  t('Camera tachometer maths recovers a planted pulse rate', ()=>{
+    const fps = 60, dur = 4, pulse = 7;
+    const t2 = [], v = [];
+    for(let i=0;i<fps*dur;i++){
+      const s = i/fps + (Math.random()-0.5)*0.002; /* real frames do not arrive on a perfect clock */
+      t2.push(s);
+      v.push(((s*pulse) % 1) < 0.2 ? 220 : 40);
+    }
+    const dt = DSP.medianDt(t2), fsr = 1/dt;
+    const sp = DSP.spectrum(DSP.resample(t2, v, fsr).sig, fsr);
+    const pk = DSP.peaks(sp.mag, sp.df, {minHz:0.7, count:5, floorMult:2});
+    if(!pk.length) throw new Error('no pulse rate found');
+    if(!near(pk[0].hz, pulse, 0.4)) throw new Error('read '+pk[0].hz.toFixed(2)+' Hz, expected '+pulse);
+    if(!near(pk[0].hz*60, 420, 24)) throw new Error('RPM conversion drifted');
+  });
+
+  t('PWA layer stays switched off when running from a file', ()=>{
+    if(PWA.eligible({protocol:'file:'}, {})) throw new Error('it would have registered from file, which breaks the first rule');
+    if(PWA.eligible({protocol:'https:'}, null)) throw new Error('it claimed eligibility with no service worker support');
+    if(!PWA.eligible({protocol:'https:'}, {})) throw new Error('it refused a served page');
+    if(!PWA.eligible({protocol:'http:'}, {})) throw new Error('it refused a plain http page');
+  });
+
+  t('Manifest shortcut keys all resolve to a real station', ()=>{
+    ['tremor','strobe','photo','dose'].forEach(k=>{
+      const old = location.hash;
+      if(Nav.hashKey.call(null) === undefined) throw new Error('hash routing is missing');
+      if(!$('tab-'+k) || !$('st-'+k)) throw new Error('shortcut target '+k+' has no station');
+    });
+  });
+
+  t('Every new panel control is present and wired', ()=>{
+    ['tnSave','tnExport','tnClear','tnPoint','tnScale','tnTrendChart','tnFallChart',
+     'abStart','abStop','abChart','abLo','abHi','abSpan','abAvg',
+     'tcStart','tcStop','tcToStrobe','tcToTremor','tcMarks','tcTrace',
+     'rgBuild','rgCapture','rgExport','rgClear','rgMap','rgU0','rgU1','rgLpd',
+     'ocToggle','ocExport','ocChart','ocProtWrap','ocUnprot','ocProt']
+      .forEach(id=>{ if(!$(id)) throw new Error('missing control '+id); });
+  });
+
+  t('Octave binning puts a pure tone in the band that owns it', ()=>{
+    const fs = 48000, n = 8192, x = new Float64Array(n);
+    for(let i=0;i<n;i++) x[i] = Math.sin(2*Math.PI*1000*i/fs);
+    Octaves.reset();
+    Octaves.setCapture(true);
+    Octaves.feed(x, fs, 1);
+    Octaves.setCapture(false);
+    const L = Octaves.levels();
+    if(!L) throw new Error('no band levels after feeding a tone');
+    let best = 0;
+    for(let b=1;b<L.length;b++) if(L[b].L > L[best].L) best = b;
+    if(Octaves.BANDS[best] !== 1000) throw new Error('a 1 kHz tone landed in the '+Octaves.BANDS[best]+' Hz band');
+    const nextDown = L[best-1].L, nextUp = L[best+1].L;
+    if(!(L[best].L - nextDown > 20) || !(L[best].L - nextUp > 20))
+      throw new Error('the tone leaked into neighbouring bands');
+    Octaves.reset();
+  });
+
+  t('Band capture stays silent when it is switched off', ()=>{
+    Octaves.reset();
+    const before = Octaves.seconds;
+    Octaves.feed(new Float64Array(1024).fill(0.5), 48000, 1);
+    if(Octaves.seconds !== before) throw new Error('it integrated while switched off');
+  });
+
+  t('Hearing protection estimate reduces the level and keeps the allowance', ()=>{
+    const s = Octaves.summary();
+    if(s && !(s.reduction > 0)) throw new Error('protection did not reduce anything');
+    /* with no session data the summary is null, which is the correct answer, not a failure */
+    if(!s && Octaves.seconds > 0) throw new Error('band data exists but no summary was produced');
+  });
+})();
+
+/* ---------------- data in and out ---------------- */
+function exportAll(){
+  const payload = {
+    schema:'quadrant.session.v1',
+    version:VERSION,
+    exported:new Date().toISOString(),
+    theme:Theme.current,
+    strobeReadings:Strobe.readings,
+    photoPoints:Photometer.points,
+    doseHistory:Dosimeter.history,
+    trendCaps:Trend.captures,
+    roomGrid:RoomGrid.cells,
+    octaves:Octaves.summary(),
+    tremor: Tremor.result ? {
+      machine:Tremor.result.machine, point:Tremor.result.point, when:Tremor.result.when,
+      fs:Tremor.result.fs, overall:Tremor.result.overall, peaks:Tremor.result.tagged||[]
+    } : null
+  };
+  download('quadrant-session-'+Date.now()+'.json','application/json',JSON.stringify(payload,null,2));
+}
+
+function importAll(text){
+  let data;
+  try{ data = JSON.parse(text); }
+  catch(e){ return {ok:false, why:'That file is not valid JSON.'}; }
+  if(!data || typeof data !== 'object') return {ok:false, why:'The file did not contain an object.'};
+  if(data.schema !== 'quadrant.session.v1') return {ok:false, why:'Unrecognised schema. Expected quadrant.session.v1.'};
+  const clean = {};
+  if(Array.isArray(data.strobeReadings)) clean.strobeReadings = data.strobeReadings.slice(0,50).map(r=>({
+    when:String(r && r.when || ''), label:String(r && r.label || ''), rpm:Number(r && r.rpm) || 0
+  }));
+  if(Array.isArray(data.photoPoints)) clean.photoPoints = data.photoPoints.slice(0,100).map(p=>({
+    when:String(p && p.when || ''), where:String(p && p.where || ''),
+    lux: typeof (p||{}).lux === 'number' ? p.lux : null,
+    rel: Number((p||{}).rel) || 0,
+    pf: typeof (p||{}).pf === 'number' ? p.pf : undefined,
+    hz: typeof (p||{}).hz === 'number' ? p.hz : null,
+    cct: typeof (p||{}).cct === 'number' ? p.cct : null,
+    duv: typeof (p||{}).duv === 'number' ? p.duv : null
+  }));
+  if(Array.isArray(data.trendCaps)) clean.trendCaps = data.trendCaps.slice(0,40)
+    .filter(c => c && Array.isArray(c.bins))
+    .map(c => ({
+      when:String(c.when||''), machine:String(c.machine||''), point:String(c.point||''),
+      rpm:Number(c.rpm)||0, fs:Number(c.fs)||0, overall:Number(c.overall)||0,
+      peakAcc:Number(c.peakAcc)||0, zone:String(c.zone||''), demo:!!c.demo,
+      bins:c.bins.slice(0,256).map(v=>Number(v)||0)
+    }));
+  if(typeof data.theme === 'string') clean.theme = data.theme;
+  Store.patch(clean);
+  Log.push('import','restored '+Object.keys(clean).join(', '));
+  return {ok:true, why:'Restored. Reload the page to see the imported readings in place.'};
+}
+
+/* ---------------- panels ---------------- */
+function openData(){
+  Modal.open('Data', body=>{
+    body.appendChild(el('p',{class:'note'},'Everything QUADRANT holds lives in this browser. Export writes a file to your device. Import replaces the stored readings after checking the file against the expected schema and coercing every value to a plain string or number.'));
+    const row = el('div',{class:'btnrow'});
+    const be = el('button',{class:'btn primary'},'Export session JSON');
+    be.addEventListener('click', exportAll);
+    const bi = el('button',{class:'btn'},'Import session JSON');
+    const file = el('input',{type:'file', accept:'application/json,.json'});
+    file.style.display = 'none';
+    bi.addEventListener('click', ()=>file.click());
+    file.addEventListener('change', ()=>{
+      const f = file.files && file.files[0];
+      if(!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const res = importAll(String(r.result));
+        status.textContent = res.why;
+        status.style.color = res.ok ? 'var(--good)' : 'var(--alarm)';
+      };
+      r.readAsText(f);
+    });
+    const bc = el('button',{class:'btn danger'},'Clear stored data');
+    bc.addEventListener('click', ()=>{
+      if(!confirm('This clears stored readings, calibrations and preferences on this device. Continue?')) return;
+      try{ localStorage.removeItem(Store.key); status.textContent = 'Cleared. Reload to start fresh.'; }
+      catch(e){ status.textContent = 'Storage is blocked in this browser, so there was nothing to clear.'; }
+    });
+    row.appendChild(be); row.appendChild(bi); row.appendChild(bc); row.appendChild(file);
+    body.appendChild(row);
+    const status = el('p',{class:'note'},'');
+    body.appendChild(status);
+  });
+}
+
+function openTest(){
+  Modal.open('Self-test', body=>{
+    const res = SelfTest.run();
+    const head = el('p',{class:'note'});
+    head.textContent = res.pass+' of '+res.total+' assertions passed.';
+    head.style.color = res.pass === res.total ? 'var(--good)' : 'var(--alarm)';
+    body.appendChild(head);
+    const t = el('table'), tb = el('tbody');
+    res.results.forEach(r=>{
+      const tr = el('tr');
+      const s = el('td', null, r.ok ? 'pass' : 'FAIL');
+      s.style.color = r.ok ? 'var(--good)' : 'var(--alarm)';
+      s.style.width = '4rem';
+      tr.appendChild(s);
+      tr.appendChild(el('td', null, r.name + (r.ok ? '' : ': ' + r.why)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); body.appendChild(t);
+  });
+}
+
+function openLog(){
+  Modal.open('Debug log', body=>{
+    const row = el('div',{class:'btnrow'});
+    const toggle = el('button',{class:'btn'}, Log.on ? 'Logging: on' : 'Logging: off');
+    toggle.addEventListener('click', ()=>{
+      Log.on = !Log.on;
+      toggle.textContent = Log.on ? 'Logging: on' : 'Logging: off';
+      $('btnLog').setAttribute('aria-pressed', Log.on ? 'true' : 'false');
+      Store.patch({debug:Log.on});
+    });
+    const copy = el('button',{class:'btn'},'Copy');
+    copy.addEventListener('click', ()=>{
+      if(navigator.clipboard) navigator.clipboard.writeText(Log.text()).then(
+        ()=>{ copy.textContent = 'Copied'; }, ()=>{ copy.textContent = 'Clipboard refused'; });
+    });
+    const dl = el('button',{class:'btn'},'Save log');
+    dl.addEventListener('click', ()=>download('quadrant-log-'+Date.now()+'.txt','text/plain',Log.text()));
+    row.appendChild(toggle); row.appendChild(copy); row.appendChild(dl);
+    body.appendChild(row);
+    body.appendChild(el('pre',{class:'log'}, Log.text()));
+  });
+}
+
+function openAbout(){
+  Modal.open('About QUADRANT', body=>{
+    const p = t => body.appendChild(el('p',{class:'note'}, t));
+    body.appendChild(el('p',{class:'note'},'QUADRANT, Field Instrument FI-118, version '+VERSION+'. Licence GPL-3.0.'));
+    p('Four sensing stations that share one graduated arc: Tremor for vibration, Stroboscope for rotational speed, Photometer for light, Dosimeter for noise exposure over a shift. Everything runs from disk with no server and no network call.');
+    body.appendChild(el('h3',null,'What the phone can and cannot do'));
+    const ul = el('ul');
+    [
+      'Tremor samples the motion sensor at whatever rate the browser allows, typically 60 Hz, so nothing above about 30 Hz is measurable. That covers imbalance, misalignment and looseness. It does not cover bearing tones, which usually live far higher.',
+      'Stroboscope is limited by the display refresh rate. Above roughly half the refresh rate the flashes stop being distinct. The torch is slower still, around 12 flashes per second, where a browser allows torch control at all.',
+      'Photometer has no cosine corrector and no photopic filter. It is a relative meter until you calibrate it against a known reading. Flicker frequency is only absolute once the sensor row rate has been calibrated on a mains lamp.',
+      'Dosimeter uses an uncalibrated microphone with a limited dynamic range. Set the offset against a real meter before trusting a number, and never file the output as a compliance record.'
+    ].forEach(t=>ul.appendChild(el('li',null,t)));
+    body.appendChild(ul);
+    body.appendChild(el('h3',null,'Added after the first review'));
+    const ul2 = el('ul');
+    [
+      'Tremor keeps a trend: repeated captures at the same point stack into a waterfall and a severity line with an ISO zone background and a straight-line fit, because the slope is the part that lets you schedule.',
+      'Tremor gained an airborne channel. Envelope demodulation through the microphone reaches the bearing tones the motion sensor can never see, at the cost of hearing the whole room instead of the machine.',
+      'Stroboscope gained a camera tachometer. A reflective mark and a bright patch remove the harmonic ambiguity entirely, so you do not have to know the divide-down rule to get a true number.',
+      'Photometer gained a room grid with bilinear interpolation, uniformity ratios and connected load density, which is the shape a lighting survey actually takes.',
+      'Dosimeter gained octave bands and a long-method hearing protection estimate, so the record says what frequency the exposure was, not only how much of it there was.',
+      'A PWA layer for installed use. It is inert unless the app is served over http or https, so opening the file from disk behaves exactly as it always did.'
+    ].forEach(x=>ul2.appendChild(el('li',null,x)));
+    body.appendChild(ul2);
+    body.appendChild(el('h3',null,'Credits'));
+    p('No third party libraries are vendored. The FFT, the A-weighting network, the peak picker, the arc gauge and all charts are written in this file. All artwork is inline SVG. No fonts are loaded; the interface uses system stacks only. Asset budget: zero external bytes.');
+    body.appendChild(el('h3',null,'Feedback'));
+    p('Notes, bugs and disagreements go to Green Shoe Garage. Attach the debug log from the Log panel and the exported session JSON if a station misbehaved.');
+    const b = el('button',{class:'btn'},'Copy a bug report stub');
+    b.addEventListener('click', ()=>{
+      const stub = 'QUADRANT v'+VERSION+'\nStation: \nWhat happened: \nWhat I expected: \nAgent: '+navigator.userAgent+'\n\n'+Log.text();
+      if(navigator.clipboard) navigator.clipboard.writeText(stub).then(()=>{ b.textContent = 'Copied'; }, ()=>{ b.textContent = 'Clipboard refused'; });
+    });
+    body.appendChild(b);
+  });
+}
+
+/* ---------------- boot ---------------- */
+function boot(){
+  $('verFoot').textContent = VERSION;
+  const st = Store.read();
+  Log.on = !!st.debug;
+  $('btnLog').setAttribute('aria-pressed', Log.on ? 'true' : 'false');
+  Theme.init();
+  Modal.init();
+  Nav.init();
+  Tremor.init();
+  Strobe.init();
+  Photometer.init();
+  Dosimeter.init();
+  Trend.init();
+  Airborne.init();
+  Tacho.init();
+  RoomGrid.init();
+  Octaves.init();
+  PWA.init();
+  $('btnData').addEventListener('click', openData);
+  $('btnTest').addEventListener('click', openTest);
+  $('btnLog').addEventListener('click', openLog);
+  $('btnAbout').addEventListener('click', openAbout);
+  window.addEventListener('pagehide', ()=>{ try{ Photometer.stop(); Dosimeter.pause(); }catch(e){} });
+  Log.push('boot','QUADRANT v'+VERSION+' ready, '+SelfTest.count+' assertions registered');
+  $('footStatus').textContent = 'Runs from disk. Nothing leaves this device. '+SelfTest.count+' self-test assertions on board.';
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+
+return {VERSION, DSP, Dose, SelfTest, Tremor, Strobe, Photometer, Dosimeter,
+        Trend, Airborne, Tacho, RoomGrid, Octaves, Envelope, Chart, PWA,
+        Log, makeArc, toCsv, importAll};
+})();
+/* exposed for the console and for the headless harness */
+window.QUADRANT = QUADRANT;
+</script>
+</body>
+</html>

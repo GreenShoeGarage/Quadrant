@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="QUADRANT">
+<rect width="512" height="512" rx="96" fill="#0d1117"/>
+<circle cx="256" cy="256" r="196" fill="none" stroke="#1f2a37" stroke-width="2"/>
+<path d="M 86 342 A 196 196 0 0 1 426 342" fill="none" stroke="#6f5418" stroke-width="26" stroke-linecap="round"/>
+<path d="M 86 342 A 196 196 0 0 1 146 148" fill="none" stroke="#8bd17c" stroke-width="26" stroke-linecap="round"/>
+<path d="M 146 148 A 196 196 0 0 1 256 60" fill="none" stroke="#5fc9b0" stroke-width="26" stroke-linecap="round"/>
+<path d="M 256 60 A 196 196 0 0 1 366 148" fill="none" stroke="#ffb347" stroke-width="26" stroke-linecap="round"/>
+<path d="M 366 148 A 196 196 0 0 1 426 342" fill="none" stroke="#ff6b5e" stroke-width="26" stroke-linecap="round"/>
+<g stroke="#8b98a8" stroke-width="5" stroke-linecap="round">
+<line x1="103" y1="316" x2="130" y2="303"/>
+<line x1="136" y1="186" x2="158" y2="204"/>
+<line x1="256" y1="112" x2="256" y2="141"/>
+<line x1="376" y1="186" x2="354" y2="204"/>
+<line x1="409" y1="316" x2="382" y2="303"/>
+</g>
+<path d="M 256 372 L 244 356 L 322 176 L 336 184 Z" fill="#d9a441"/>
+<circle cx="256" cy="372" r="26" fill="#18212c" stroke="#d9a441" stroke-width="7"/>
+<circle cx="256" cy="372" r="7" fill="#d9a441"/>
+</svg>
